@@ -11,6 +11,33 @@ Port the game **flOw** (PlayStation 3 version, 2007) to **Android TV**, playable
 a pure-Kotlin simulation core and an Android shell that draws with Canvas. Named **fl0w**
 (digit zero).
 
+## Phase 2 — GPU renderer (started 2026-12-18, after the owner's first play test)
+
+**Owner's verdict on the first build, played on the television:** "game works, some fre small
+basic level was tested. graphiscs and shaders are very plain and bad. need to to match ps3
+level quality. unless there is better way, we need sever improvement".
+
+**Decision (orchestrator):** the better way is the GPU. The Canvas renderer cannot do what makes
+the original's look — lit, glassy bodies, real bloom, real depth of field, moving water. The
+renderer moves to **OpenGL ES 3.0 with shaders**; the simulation is untouched; the Canvas
+renderer stays frozen as the fallback for a device without ES 3.0. Design, contract and art
+direction: `docs/GPU_RENDERER.md`. Plans: `docs/plans/gl-engine.md`, `docs/plans/gl-scene.md`.
+
+| # | Piece | Owner | Acceptance check | Status |
+|---|---|---|---|---|
+| 12 | GPU pipeline: view in the app, water, depth of field, bloom, tone curve, text overlay, shell and smoke test | `gl-engine` | CI green; smoke test green with the GPU view; screenshots show water, glow, depth | in progress |
+| 13 | GPU scene: creatures as glassy bodies, food shapes, particles, edge arrows | `gl-scene` | screenshots once the engine uses it: one glassy body with a lit rim, glowing circles, crisp food | in progress |
+| 14 | Engine switches to the scene; look reviewed against art direction; iterations | orchestrator + both | screenshots match `GPU_RENDERER.md` section 3 | pending |
+| 15 | One review of the GL code (state leaks, context loss, leaks) | workflow | no important findings | pending |
+| 16 | Release `v0.1.0` of the first build — refused by the moderator until the owner approves | orchestrator | owner's approval | pending |
+
+**Resume here:** both helpers write blind; `CI` compiles, `TV smoke test` gives screenshots
+(`controls`, `logo`, `pool`, `level`, `paused`). When `gl-engine` reports: commit, push, run
+both, look at the screenshots. When `gl-scene` reports: have `gl-engine` switch its painter to
+`gl.scene.Scene`, then the same. Then art feedback to `gl-scene` (and `gl-engine` for water and
+post), round by round. Git: writes with the sandbox off, one simple command at a time, `git add`
+by explicit paths.
+
 ## Result (2026-12-18)
 
 - **Repository:** https://github.com/Anoopnk/fl0w — public, branch `main`, app code last
@@ -20,6 +47,9 @@ a pure-Kotlin simulation core and an Android shell that draws with Canvas. Named
 - **Emulator green:** `TV smoke test` run 50399343193 on `b591b75` — all three instrumentation
   tests pass on an Android 16 TV image; screenshots in its `tv-smoke-screenshots` artifact.
 - **The app:** the debug APK is the `app-debug-apk` artifact of the green `CI` run (Actions tab).
+  On the user's request it was pulled to `build/app-debug.apk` (`build/` is ignored by git;
+  SHA-256 `e7b496e0…e7afb`) and copied over FTP to the television's download folder, which
+  that device names `Download` (the server's root is `device/`).
 - **Not done:** a GitHub **release** with the APK attached. The moderator refused
   `gh release create` until the owner approves publishing in the chat. The prepared command is
   at the end of "Next steps". No `LICENSE` (the owner has not chosen one). Nothing has been

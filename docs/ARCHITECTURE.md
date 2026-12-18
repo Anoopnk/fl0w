@@ -56,7 +56,9 @@ your own paths; read anything you like.
 | `core-campaigns` | `core/src/main/kotlin/tv/flow/game/sim/LevelSpec.kt`, `.../sim/Campaigns.kt`, `core/src/test/kotlin/tv/flow/game/sim/CampaignsTest.kt` |
 | `audio` | `core/src/main/kotlin/tv/flow/game/synth/**`, `core/src/test/kotlin/tv/flow/game/synth/**`, `app/src/main/kotlin/tv/flow/game/audio/**`, `app/src/test/kotlin/tv/flow/game/audio/**` |
 | `app-shell` | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `core/build.gradle.kts`, `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/**`, `app/src/main/kotlin/tv/flow/game/*.kt`, `app/src/main/kotlin/tv/flow/game/input/**`, `app/src/main/kotlin/tv/flow/game/save/**`, `app/src/test/kotlin/tv/flow/game/input/**`, `app/src/test/kotlin/tv/flow/game/save/**`, `app/src/androidTest/**`, `.github/workflows/**`, `.gitignore`, `tools/**` |
-| `app-render` | `app/src/main/kotlin/tv/flow/game/render/**`, `docs/art/*.png` |
+| `app-render` | `app/src/main/kotlin/tv/flow/game/render/**`, `docs/art/*.png` — frozen since the first play test |
+| `gl-engine` | `app/src/main/kotlin/tv/flow/game/gl/**` except `gl/scene/**`; for the GPU task also `MainActivity.kt`, `GameView.kt`, `SmokeTest.kt`, and the manifest only if GLES 3.0 must be declared optional |
+| `gl-scene` | `app/src/main/kotlin/tv/flow/game/gl/scene/**` |
 | orchestrator | `README.md`, `docs/**` (except the research document and the images) |
 
 ## 4. Simulation contract (`core`, package `tv.flow.game.sim`)
@@ -421,6 +423,11 @@ object Campaigns {
 12. The simulation clears the input's presses at the end of every step.
 
 ## 5. Render contract (`app`, package `tv.flow.game.render`)
+
+**Since the owner's first play test (2026-12-18) the game is drawn on the GPU: `docs/GPU_RENDERER.md` is
+the design, contract and art direction of that renderer** (OpenGL ES 3.0, package
+`tv.flow.game.gl`). The Canvas renderer described below stays as it is: it is the fallback for
+a device without OpenGL ES 3.0, and nobody edits it.
 
 ```kotlin
 /** Maps world units to pixels of a 1920×1080 design frame scaled to cover the view. */
