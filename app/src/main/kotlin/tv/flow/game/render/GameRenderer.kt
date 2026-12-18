@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Typeface
 import tv.flow.game.R
 import android.graphics.Canvas
+import android.graphics.Color
 import tv.flow.game.sim.Game
 import tv.flow.game.sim.GameEvent
 import tv.flow.game.sim.GameState
@@ -80,7 +81,11 @@ class GameRenderer(context: Context) {
         background.drawWater(canvas, game.planes, game.cameraDepth, x0, y0, x1, y1)
         val levelIndex = game.playerPlane.levelIndex
         if (levelIndex in 0..3) {
-            background.drawShafts(canvas, ambient, (1f - levelIndex / 4f) * 0.6f, x0, x1, y1)
+            // the light is faint on dark water
+            val water = game.playerPlane.waterTop
+            val brightest = max(Color.red(water), max(Color.green(water), Color.blue(water)))
+            val light = min(1f, brightest / 200f)
+            background.drawShafts(canvas, ambient, (1f - levelIndex / 4f) * 0.6f * light, x0, y0, x1, y1)
         }
         background.drawPlanktonBack(canvas, ambient, camera.x, camera.y, x0, y0, x1, y1)
         if (state == GameState.LOGO) screens.drawWordmark(canvas)

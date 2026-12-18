@@ -44,8 +44,8 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
         val count = min(max(dots, 1), 5)
         val bump = sprites.dot(FOOD_WHITE)
         paints.additive()
-        val glow = r * 4.5f
-        paints.blit(canvas, sprites.aura(FOOD_WHITE), x, y, glow, glow, 0.25f)
+        val glow = r * 5f
+        paints.blit(canvas, sprites.aura(FOOD_WHITE), x, y, glow, glow, 0.2f)
         paints.normal()
         for (k in 0 until count) {
             val angle = k * TAU / count + time * 0.2f
@@ -77,6 +77,12 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
         paints.stroke.strokeWidth = max(1f, r * 0.1f)
         canvas.drawPath(path, paints.stroke)
         canvas.restore()
+        if (paints.softOnly) {
+            // a plane below draws soft sprites only: a soft gold triangle stands in for the outlined one
+            paints.blitRotated(
+                canvas, sprites.fin(GOLD_TINT), x, y, r * 2.6f, r * 2.0f, time * 0.6f * RAD_TO_DEG, 5.1f, 32f, 0.85f,
+            )
+        }
     }
 
     /** A white puff-ball: ten petal bumps around a disc. */
@@ -93,8 +99,9 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
     /** A red or blue travel cell: a disc with a white core, a waving flagellum, three flashing chevrons. `down` is 1 or -1. */
     private fun travel(canvas: Canvas, x: Float, y: Float, r: Float, time: Float, down: Float, tint: Int) {
         paints.additive()
-        val glow = r * 4.4f
-        paints.blit(canvas, sprites.aura(tint), x, y, glow, glow, 0.4f)
+        // a strong glow: the travel cells are the way to navigate
+        val glow = r * 6.5f
+        paints.blit(canvas, sprites.aura(tint), x, y, glow, glow, 0.7f)
         paints.normal()
         path.reset()
         path.moveTo(x, y - down * r)
@@ -110,13 +117,13 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
         // a flash that travels in the travel direction at 2 Hz
         val step = (time * 2f).toInt()
         for (k in 0 until 3) {
-            val cy = y + (k - 1) * 0.42f * r * down
+            val cy = y + (k - 1) * 0.5f * r * down
             path.reset()
-            path.moveTo(x - 0.36f * r, cy - 0.2f * r * down)
-            path.lineTo(x, cy + 0.2f * r * down)
-            path.lineTo(x + 0.36f * r, cy - 0.2f * r * down)
-            paints.strokeColor(if ((k + step) % 3 == 0) 0.95f else 0.3f, FOOD_WHITE)
-            paints.stroke.strokeWidth = r * 0.14f
+            path.moveTo(x - 0.52f * r, cy - 0.3f * r * down)
+            path.lineTo(x, cy + 0.3f * r * down)
+            path.lineTo(x + 0.52f * r, cy - 0.3f * r * down)
+            paints.strokeColor(if ((k + step) % 3 == 0) 1f else 0.35f, FOOD_WHITE)
+            paints.stroke.strokeWidth = r * 0.2f
             canvas.drawPath(path, paints.stroke)
         }
     }
@@ -150,10 +157,15 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
     private fun credit(canvas: Canvas, x: Float, y: Float, r: Float) {
         paints.additive()
         val glow = r * 5f
-        paints.blit(canvas, sprites.aura(FOOD_WHITE), x, y, glow, glow, 0.3f)
+        paints.blit(canvas, sprites.aura(FOOD_WHITE), x, y, glow, glow, 0.2f)
         paints.normal()
-        paints.strokeColor(0.95f, FOOD_WHITE)
-        paints.stroke.strokeWidth = max(1.5f, r * 0.1f)
-        canvas.drawCircle(x, y, r, paints.stroke)
+        if (paints.softOnly) {
+            // a plane below draws soft sprites only: a soft disc stands in for the ring
+            paints.blit(canvas, sprites.dot(FOOD_WHITE), x, y, r * 2.1f, r * 2.1f, 0.7f)
+        } else {
+            paints.strokeColor(1f, FOOD_WHITE)
+            paints.stroke.strokeWidth = max(1.5f, r * 0.12f)
+            canvas.drawCircle(x, y, r, paints.stroke)
+        }
     }
 }

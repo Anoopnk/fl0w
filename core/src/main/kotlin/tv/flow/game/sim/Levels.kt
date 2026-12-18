@@ -97,7 +97,7 @@ internal fun Game.spawnFood(plane: Plane, type: FoodType) {
 }
 
 /** A travel cell some way out from the camera, outside the view when a spot can be found. */
-internal fun Game.spawnTravel(plane: Plane, type: FoodType, near: Float, far: Float) {
+internal fun Game.spawnTravel(plane: Plane, type: FoodType, near: Float = Tuning.TRAVEL_NEAR, far: Float = Tuning.TRAVEL_FAR) {
     spawnPoint(near, far, false)
     val f = makeFood(type, this.near.x, this.near.y, 0)
     f.heading = rng.range(0f, TWO_PI)

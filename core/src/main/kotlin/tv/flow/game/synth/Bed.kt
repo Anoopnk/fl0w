@@ -131,6 +131,6 @@ internal class Bed(private val sampleRate: Int) {
         const val GLIDE_SECONDS = 4f
         private const val TWO_PI: Float = (2.0 * PI).toFloat()
 
-        private fun centsToRatio(cents: Float): Float = pow(2.0, cents / 1200.0).toFloat()
+        private fun centsToRatio(cents: Float): Float = 2.0.pow(cents.toDouble() / 1200.0).toFloat()
     }
 }

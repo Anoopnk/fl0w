@@ -33,7 +33,7 @@ class RngTest {
         assertEquals(2949826092126892291L, rng.nextLong())
         assertEquals(0.2786011f, rng.nextFloat(), 1e-7f)
         assertEquals(0.34419065f, rng.nextFloat(), 1e-7f)
-        assertEquals(6540257, Rng(7L).nextLong() ushr 40)
+        assertEquals(6540257L, Rng(7L).nextLong() ushr 40)
     }
 
     @Test

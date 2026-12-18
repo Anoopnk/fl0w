@@ -163,15 +163,21 @@ internal class Fx(val sprites: Sprites, val paints: Paints) {
         tcolor[i] = color
     }
 
-    /** Sixty streaks cross the screen in the travel direction: 1.2 s down, 0.5 s up. */
+    /** About twenty thin, short streaks near the screen edges cross it in the travel direction: 1.2 s down, 0.5 s up. */
     fun travel(down: Boolean) {
-        for (k in 0 until 60) {
+        for (k in 0 until 20) {
             val i = vnext
             vnext = (i + 1) % TRAVEL
-            vx[i] = -200f + next() * 2320f
-            vy[i] = TRAVEL_TOP + next() * TRAVEL_SPAN
+            // half of them start beside the left or the right edge, the others in a band near the top or the bottom
+            if (next() < 0.5f) {
+                vx[i] = if (next() < 0.5f) -60f + next() * 330f else 1650f + next() * 330f
+                vy[i] = TRAVEL_TOP + next() * TRAVEL_SPAN
+            } else {
+                vx[i] = -100f + next() * 2120f
+                vy[i] = if (next() < 0.5f) -460f + next() * 700f else 880f + next() * 660f
+            }
             vspeed[i] = (900f + 1500f * next()) * (if (down) 1f else -1f)
-            vlength[i] = 110f + 190f * next()
+            vlength[i] = 60f + 90f * next()
             vage[i] = 0f
             vlife[i] = if (down) 1.2f else 0.5f
         }

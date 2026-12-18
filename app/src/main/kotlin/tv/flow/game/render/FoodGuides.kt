@@ -74,7 +74,8 @@ internal class FoodGuides(
                     break
                 }
             }
-            paints.textAlpha(if (eaten) 0.22f else 0.9f)
+            // on a plane below, drawn at 0.3 alpha, 0.4 reads as 0.12: the current level's text comes first
+            paints.textAlpha(if (paints.softOnly) 0.4f else if (eaten) 0.22f else 0.9f)
             canvas.drawText(credits[first + i], 110f, (i - 1.5f) * 170f - lift, text)
         }
         text.textAlign = Paint.Align.CENTER
@@ -111,8 +112,8 @@ internal class FoodGuides(
             paints.additive()
             paints.blit(canvas, sprites.aura(tint), ax, ay, 190f, 190f, 0.6f * pulse)
             paints.normal()
-            chevron(canvas, ax, ay, angle, 40f, tint, pulse, 9f)
-            chevron(canvas, ax, ay, angle, 40f, 0xFFFFFF, 0.8f * pulse, 3f)
+            chevron(canvas, ax, ay, angle, 50f, tint, pulse, 11f)
+            chevron(canvas, ax, ay, angle, 50f, 0xFFFFFF, 0.8f * pulse, 3.5f)
         }
     }
 

@@ -18,6 +18,9 @@ internal object CreatureParts {
     private val path = Path()
     private val oval = RectF()
 
+    /** Length of the three cilia on each side, as a fraction of the segment's radius. */
+    private val CILIA_LENGTH = floatArrayOf(0.4f, 0.55f, 0.45f)
+
     private fun fins(r: CreatureRenderer, canvas: Canvas, i: Int) {
         val radius = r.pr[i]
         val dir = r.o.segments[i].dir
@@ -56,36 +59,31 @@ internal object CreatureParts {
         }
     }
 
-    /** Two thin hairs per side of every segment but the head, swept towards the tail; longer from stage 2. */
+    /**
+     * Three short hairs per side of every segment but the head, standing out from the spine with
+     * a slight backward sweep; a wave travels along the body. Longer from stage 2.
+     */
     fun cilia(r: CreatureRenderer, canvas: Canvas) {
         path.reset()
         for (i in 1 until r.n) {
             val segment = r.o.segments[i]
             val dir = segment.dir
             val radius = r.pr[i]
-            val grow = if (segment.stage >= 2) 1.5f else 1f
+            val grow = if (segment.stage >= 2) 1.4f else 1f
             for (side in -1..1 step 2) {
-                for (k in 0 until 2) {
-                    val root = dir + side * HALF_PI + (k - 0.5f) * 0.5f
-                    val hair = root + side * (0.45f + 0.3f * sin(r.wave - 0.7f * i + side))
-                    val length = radius * (if (k == 1) 0.9f else 0.6f) * grow
-                    val c0 = cos(root)
-                    val s0 = sin(root)
-                    val c1 = cos(hair)
-                    val s1 = sin(hair)
-                    val rootX = r.px[i] + c0 * radius * 0.7f
-                    val rootY = r.py[i] + s0 * radius * 0.7f
+                for (k in 0 until 3) {
+                    val root = dir + side * (HALF_PI + (k - 1) * 0.5f)
+                    val hair = root + side * (0.28f + 0.3f * sin(r.wave - 0.7f * i + k * 0.7f))
+                    val length = radius * CILIA_LENGTH[k] * grow
+                    val rootX = r.px[i] + cos(root) * radius * 0.8f
+                    val rootY = r.py[i] + sin(root) * radius * 0.8f
                     path.moveTo(rootX, rootY)
-                    path.quadTo(
-                        rootX + c0 * length * 0.45f, rootY + s0 * length * 0.45f,
-                        rootX + c0 * length * 0.45f + c1 * length * 0.55f,
-                        rootY + s0 * length * 0.45f + s1 * length * 0.55f,
-                    )
+                    path.lineTo(rootX + cos(hair) * length, rootY + sin(hair) * length)
                 }
             }
         }
-        r.paints.strokeColor(0.32f * r.alpha, r.colour)
-        r.paints.stroke.strokeWidth = max(0.8f, 0.06f * r.pr[1])
+        r.paints.strokeColor(0.5f * r.alpha, r.colour)
+        r.paints.stroke.strokeWidth = max(0.9f, 0.07f * r.pr[1])
         canvas.drawPath(path, r.paints.stroke)
     }
 
@@ -154,7 +152,7 @@ internal object CreatureParts {
     /** The mouth of a jellyfish or a puffer fish: a soft dark spot that opens. */
     private fun mouthSpot(r: CreatureRenderer, canvas: Canvas, radius: Float) {
         val mouth = r.o.mouthOpen
-        if (mouth <= 0f) return
+        if (mouth <= 0f || r.paints.softOnly) return
         val size = radius * 0.42f * (0.4f + 0.6f * mouth) * 2f
         r.paints.blit(canvas, r.sprites.dot(r.waterColor), 0f, 0f, size, size, 0.75f * mouth * r.alpha)
     }
@@ -195,8 +193,7 @@ internal object CreatureParts {
         canvas.translate(hx, hy)
         canvas.rotate(o.angle * RAD_TO_DEG)
         r.paints.additive()
-        val glow = bell * 3.4f
-        r.paints.blit(canvas, r.sprites.aura(r.colour), 0f, bell * 0.1f, glow, glow * 0.88f, 0.22f * r.alpha)
+        r.halo(canvas, 0f, 0f, bell, 0.2f * r.alpha)
         r.paints.normal()
         r.bodyCircle(canvas, 0f, bell * 0.06f, bell * 0.92f)
         r.bodyCircle(canvas, -bell * 0.6f, bell * 0.28f, bell * 0.58f)
@@ -237,6 +234,10 @@ internal object CreatureParts {
             r.paints.stroke.strokeWidth = max(0.8f, 0.05f * base)
             canvas.drawPath(path, r.paints.stroke)
         }
+        r.paints.additive()
+        r.halo(canvas, r.px[0], r.py[0], radius, 0.12f * r.alpha)
+        if (r.n > 1) r.halo(canvas, r.px[1], r.py[1], r.pr[1], 0.12f * r.alpha)
+        r.paints.normal()
         if (r.n > 1) r.bodyCircle(canvas, r.px[1], r.py[1], r.pr[1])
         r.bodyCircle(canvas, r.px[0], r.py[0], radius)
         canvas.save()

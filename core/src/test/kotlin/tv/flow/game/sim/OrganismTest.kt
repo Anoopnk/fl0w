@@ -7,6 +7,7 @@ import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.sin
 
 class OrganismTest {
@@ -89,7 +90,7 @@ class OrganismTest {
         val big = computerCreature(5, CreatureKind.SNAKE, Size.GIANT, false, false, 0f, 0f, 0f)
         val before = big.angle
         big.move(DT, -1f, 0f, 1f)
-        val want = Tuning.TURN * kotlin.math.pow(Size.GIANT.scale, Tuning.SCALE_TURN_POWER) * DT
+        val want = Tuning.TURN * Size.GIANT.scale.pow(Tuning.SCALE_TURN_POWER) * DT
         assertEquals(want, abs(wrapAngle(big.angle - before)), 1e-4f)
         assertTrue(want < Tuning.TURN * DT)
         val boost = snake()

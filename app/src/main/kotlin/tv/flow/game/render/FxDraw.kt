@@ -109,7 +109,7 @@ internal fun Fx.drawStreaks(canvas: Canvas) {
     for (i in 0 until TRAVEL) {
         if (vage[i] >= vlife[i]) continue
         val t = vage[i] / vlife[i]
-        paints.blit(canvas, streak, vx[i], vy[i], 30f, vlength[i] * 1.7f, (1f - t * t) * 0.34f)
+        paints.blit(canvas, streak, vx[i], vy[i], 7f, vlength[i] * 1.3f, (1f - t * t) * 0.4f)
     }
     paints.normal()
 }

@@ -62,6 +62,7 @@ internal class CreatureRenderer(val sprites: Sprites, val paints: Paints) {
     var n = 0
     lateinit var o: Organism
     var circle: Bitmap = sprites.circle(WHITE)
+    var haloSprite: Bitmap = sprites.aura(WHITE)
     var colour = WHITE
     var alpha = 1f
     var wave = 0f
@@ -105,6 +106,7 @@ internal class CreatureRenderer(val sprites: Sprites, val paints: Paints) {
         }
         colour = bodyColour(delta)
         circle = sprites.circle(colour)
+        haloSprite = sprites.aura(colour)
         val blink = organism.isPlayer && organism.invulnerable > 0f && sin(time * TAU * 4f) > 0f
         alpha = (if (organism.cloaked) 0.25f else 1f) * (if (blink) 0.4f else 1f)
     }
@@ -177,15 +179,23 @@ internal class CreatureRenderer(val sprites: Sprites, val paints: Paints) {
         canvas.drawCircle(x, y, radius, paints.fill)
     }
 
-    /** A health circle: a ring of 0.6 × radius, lit or dim. */
+    /** The soft additive halo behind a body circle: three radii wide. The caller blends additively. */
+    fun halo(canvas: Canvas, x: Float, y: Float, r: Float, alpha: Float) {
+        val extent = r * 3.2f * paints.softScale()
+        paints.blit(canvas, haloSprite, x, y, extent, extent, alpha)
+    }
+
+    /** A health circle: a ring of 0.6 × radius, lit with a glow inside, or dim. */
     fun healthCircle(canvas: Canvas, x: Float, y: Float, r: Float, lit: Boolean, alpha: Float) {
+        paints.additive()
+        val glow = r * 2.1f
+        paints.blit(canvas, sprites.aura(if (lit) LIT_TINT else DIM_TINT), x, y, glow, glow, (if (lit) 0.55f else 0.2f) * alpha)
         if (lit) {
-            paints.additive()
-            val extent = r * 1.9f
-            paints.blit(canvas, sprites.aura(LIT_TINT), x, y, extent, extent, 0.45f * alpha)
-            paints.normal()
+            val inner = r * 1.25f
+            paints.blit(canvas, sprites.dot(LIT_TINT), x, y, inner, inner, 0.38f * alpha)
         }
-        ring(canvas, x, y, r * 0.6f, if (lit) LIT_TINT else DIM_TINT, (if (lit) 0.95f else 0.3f) * alpha, r * 0.12f)
+        paints.normal()
+        ring(canvas, x, y, r * 0.6f, if (lit) LIT_TINT else DIM_TINT, (if (lit) 1f else 0.3f) * alpha, r * (if (lit) 0.14f else 0.12f))
     }
 
     /** What lies on a body segment: the light of food in transit, a brighter core, stored dots, a health circle. */
@@ -219,6 +229,10 @@ internal class CreatureRenderer(val sprites: Sprites, val paints: Paints) {
     /** A chain: what lies under the body, the body tail first, what lies on each segment, the head. */
     private fun drawChain(canvas: Canvas) {
         val deco = o.decorations
+        // the light behind the body
+        paints.additive()
+        for (i in n - 1 downTo 0) halo(canvas, px[i], py[i], pr[i], 0.12f * alpha)
+        paints.normal()
         if (Decoration.CILIA in deco && cilia) drawCilia(canvas)
         underBody(canvas)
         for (i in n - 1 downTo 1) bodyCircle(canvas, px[i], py[i], pr[i])

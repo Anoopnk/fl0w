@@ -99,6 +99,33 @@ class InputMapperTest {
     }
 
     @Test
+    fun aPulledTriggerIsOneOkPress() {
+        mapper.setTrigger(0.6f)
+        mapper.update(input)
+        assertTrue(input.pressOk)
+
+        input.clearPresses()
+        mapper.update(input)
+        assertFalse("a held trigger does not press again", input.pressOk)
+        assertTrue(input.boost)
+
+        mapper.setTrigger(0f)
+        mapper.update(input)
+        assertFalse(input.boost)
+
+        mapper.setTrigger(0.6f)
+        mapper.update(input)
+        assertTrue("a second pull presses again", input.pressOk)
+
+        // Releasing through clear() also arms the trigger again.
+        input.clearPresses()
+        mapper.clear()
+        mapper.setTrigger(0.6f)
+        mapper.update(input)
+        assertTrue(input.pressOk)
+    }
+
+    @Test
     fun clearForgetsEverything() {
         mapper.press(Button.UP)
         mapper.press(Button.OK)

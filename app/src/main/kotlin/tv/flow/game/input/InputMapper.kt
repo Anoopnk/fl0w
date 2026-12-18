@@ -17,6 +17,7 @@ class InputMapper {
     private var stickX = 0f
     private var stickY = 0f
     private var trigger = 0f
+    private var triggerHeld = false
 
     /** Notes the button as held and latches its press. */
     fun press(button: Button) {
@@ -46,6 +47,7 @@ class InputMapper {
         stickX = 0f
         stickY = 0f
         trigger = 0f
+        triggerHeld = false
     }
 
     /** Writes aim, boost and the latched presses into `input`; call it once per simulation step. */
@@ -72,6 +74,11 @@ class InputMapper {
         }
 
         input.boost = held[Button.OK.ordinal] || trigger > TRIGGER_BOOST
+
+        // A pulled trigger counts as one OK press, until it is released and pulled again.
+        val pulled = trigger > TRIGGER_BOOST
+        if (pulled && !triggerHeld) latched[Button.OK.ordinal] = true
+        triggerHeld = pulled
 
         for (i in latched.indices) {
             if (!latched[i]) continue

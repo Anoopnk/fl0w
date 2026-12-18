@@ -95,7 +95,7 @@ internal fun Game.stepFood(plane: Plane, withPlayer: Boolean, dt: Float) {
 }
 
 /** The nearest creature's head within `range` of a point, in `near`; false when there is none. */
-internal fun nearestCreature(plane: Plane, withPlayer: Boolean, x: Float, y: Float, range: Float, near: Near): Boolean {
+internal fun Game.nearestCreature(plane: Plane, withPlayer: Boolean, x: Float, y: Float, range: Float, near: Near): Boolean {
     near.dist = Float.MAX_VALUE
     val list = plane.creatures
     for (i in list.indices) {

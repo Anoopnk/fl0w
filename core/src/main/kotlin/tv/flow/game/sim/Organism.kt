@@ -140,7 +140,7 @@ class Organism(val id: Int, val kind: CreatureKind, val isPlayer: Boolean) {
     /** Builds a fresh body: `count` segments and `circles` lit circles from the head backwards. */
     internal fun build(scale: Float, count: Int, circles: Int, x: Float, y: Float, heading: Float) {
         this.scale = scale
-        turnRate = Tuning.TURN * pow(scale, Tuning.SCALE_TURN_POWER)
+        turnRate = Tuning.TURN * scale.pow(Tuning.SCALE_TURN_POWER)
         charges = if (kind == CreatureKind.ELECTRIC_EEL) Tuning.EEL_SPOTS else 0
         segments.clear()
         for (i in 0 until count) segments.add(Segment())

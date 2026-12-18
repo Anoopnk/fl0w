@@ -4,6 +4,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Shader
 import tv.flow.game.sim.Campaigns
 import tv.flow.game.sim.Plane
@@ -30,6 +32,13 @@ private val FRONT_LAYERS = intArrayOf(2, 3)
 
 /** White-blue plankton. */
 private const val PLANKTON_TINT = 0xD8F0F0
+
+/** Pale cyan that the top of the water is lifted towards, and the colour of the bright band at the top. */
+private const val PALE_WATER = 0xC8ECFF
+private const val BAND_TINT = 0xD6F4FF
+
+/** The strength of the light shafts on the first level of a campaign. */
+private const val FULL_STRENGTH = 0.6f
 
 /** A fraction 0..1 from a fixed hash of two integers: the same pair always gives the same value. */
 internal fun hash(i: Int, k: Int): Float {
@@ -68,8 +77,17 @@ private fun wrap(value: Float, low: Float, span: Float): Float {
 internal class Background(private val sprites: Sprites, private val paints: Paints) {
     private val water = Paint()
     private val menuWater = LinearGradient(
-        0f, -1f, 0f, 1f, opaque(Campaigns.menuWater), darkened(Campaigns.menuWater, 0.75f), Shader.TileMode.CLAMP,
+        0f, -1f, 0f, 1f,
+        blend(opaque(Campaigns.menuWater), PALE_WATER, 0.22f),
+        blend(darkened(Campaigns.menuWater, 0.75f), opaque(Campaigns.menuWater), 0.10f),
+        Shader.TileMode.CLAMP,
     )
+
+    /** The soft bright band at the very top of the screen, for the levels that have light shafts. */
+    private val band = Paint().apply {
+        shader = LinearGradient(0f, -1f, 0f, -0.5f, opaque(BAND_TINT), withAlpha(0f, BAND_TINT), Shader.TileMode.CLAMP)
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
+    }
 
     // The water gradient of each plane near the camera, kept by identity.
     private val cachedPlanes = arrayOfNulls<Plane>(CACHE_SIZE)
@@ -86,8 +104,10 @@ internal class Background(private val sprites: Sprites, private val paints: Pain
                 if (found != null) return found
             }
         }
+        val top = opaque(plane.waterTop)
+        // richer water with a lighter top: the top is lifted towards pale cyan, the bottom pulled a little towards it
         val made = LinearGradient(
-            0f, -1f, 0f, 1f, opaque(plane.waterTop), opaque(plane.waterBottom), Shader.TileMode.CLAMP,
+            0f, -1f, 0f, 1f, blend(top, PALE_WATER, 0.22f), blend(opaque(plane.waterBottom), top, 0.10f), Shader.TileMode.CLAMP,
         )
         cachedPlanes[cacheNext] = plane
         cachedGradients[cacheNext] = made
@@ -123,10 +143,18 @@ internal class Background(private val sprites: Sprites, private val paints: Pain
         water.shader = null
     }
 
-    /** Five soft wedges from the top edge, tilted, swaying, additive; `strength` 0..1. */
-    fun drawShafts(canvas: Canvas, time: Float, strength: Float, x0: Float, x1: Float, y1: Float) {
+    /**
+     * Five soft wedges from the top edge, tilted, swaying, and a soft bright band at the very
+     * top of the screen; both additive. `strength` is 0.6 on the first level of a campaign.
+     */
+    fun drawShafts(
+        canvas: Canvas, time: Float, strength: Float,
+        x0: Float, y0: Float, x1: Float, y1: Float,
+    ) {
         if (strength <= 0f) return
+        val k = min(1f, strength / FULL_STRENGTH)
         paints.alphaScale = 1f
+        paints.unitFill(canvas, band, x0, y0, x1, y1, alphaInt(0.30f * k))
         paints.additive()
         for (i in 0 until SHAFTS) {
             val side = if (hash(i, 502) < 0.5f) -1f else 1f
@@ -137,7 +165,7 @@ internal class Background(private val sprites: Sprites, private val paints: Pain
             val flicker = 0.85f + 0.15f * sin(time * 0.4f + i * 2.3f)
             paints.blitRotated(
                 canvas, sprites.shaft, x, -20f, width, length, tilt * RAD_TO_DEG, 32f, 0f,
-                0.10f * strength * flicker,
+                0.26f * k * flicker,
             )
         }
         paints.normal()
@@ -148,7 +176,7 @@ internal class Background(private val sprites: Sprites, private val paints: Pain
         canvas: Canvas, layer: Int, time: Float, cameraX: Float, cameraY: Float,
         x0: Float, y0: Float, x1: Float, y1: Float,
     ) {
-        val sprite = sprites.circle(PLANKTON_TINT)
+        val sprite = sprites.soft(PLANKTON_TINT)
         paints.alphaScale = 1f
         val lowX = x0 - 160f
         val lowY = y0 - 160f

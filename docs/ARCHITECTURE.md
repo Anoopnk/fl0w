@@ -397,7 +397,8 @@ object Campaigns {
 8. **Abilities** (the OK button). Snake and Credit Snake: swim faster while held — accelerate
    to at least 480 world units per second. Jelly Fish: a 1.5 s spin that pulls in food and
    smaller creatures and widens the mouth, then 1.5 s dizzy. Manta: a 1 s rush at 3× speed that
-   costs one tail segment, which regrows after 8 s. Electric Eel: cloak for up to 5 s or until
+   costs one tail segment, which regrows after 8 s — so the rush needs more than three
+   segments and is unavailable to a creature that has none to spare. Electric Eel: cloak for up to 5 s or until
    a bite, which stuns the victim for 3 s; one of six spots is spent, spots return one every
    6 s. Predator: lunge at the nearest circle within reach for 0.6 s. A stunned creature cannot
    use its ability and is sluggish.

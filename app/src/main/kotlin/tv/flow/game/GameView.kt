@@ -49,9 +49,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
         id = R.id.game_view
         isFocusable = true
         isFocusableInTouchMode = true
-        descendantFocusability = FOCUS_BLOCK_DESCENDANTS
         setBackgroundColor(Color.BLACK)
-
         game.applySave(prefs.load())
         depth = game.depth
         campaign = game.campaign
@@ -84,7 +82,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
             renderer.onEvents(events)
             for (event in events) {
                 audio.onEvent(event)
-                if (event is GameEvent.GameStart || event is GameEvent.CampaignComplete) save()
+                if (event is GameEvent.GameStart) save()
             }
         }
 
@@ -92,6 +90,8 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
         val newCampaign = game.campaign
         val newState = game.state
         if (newDepth != depth || newCampaign != campaign || newState != state) {
+            // The new creature is unlocked, or creditsSeen set, only when COMPLETE ends: save then, not on the event.
+            if (state == GameState.COMPLETE) save()
             depth = newDepth
             campaign = newCampaign
             state = newState

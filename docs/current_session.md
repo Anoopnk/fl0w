@@ -71,7 +71,7 @@ heartbeat.
 | 6 | Audio v2: new events and states | `audio` | API per contract; tests written | delivered (31 files, 3064 lines; values predicted with a Python model, nothing compiled) — under review in workflow `fl0w-check-a2` |
 | 7 | Shell v2: strings, saved fields, smoke test, CI | `app-shell` | reviewed against the contract | delivered; check workflow reviews it (banner carries "fl0w"; plain `adb pull`; smoke-test waits up to 20 s) |
 | 8 | Review the prototype images | orchestrator | changes sent if needed | pending (after 5) |
-| 9 | Check workflow: compile risk, fidelity, tests | workflow + helpers | no open important findings | part A **done** 2026-12-18 (7 agents, 3.5 h): build/CI — 1 confirmed minor (manifest lacked the `LAUNCHER` category) — **fixed by `app-shell`**, which also added `.claude/settings.local.json` to `.gitignore`; campaign data — no findings; audio — 3 confirmed minors (click when an effect voice is stolen, `NaN` guard in `toSample`, one over-tight test threshold) — **fixed by `audio`**, which added `EffectVoiceTest` (3 tests) for the fade; 2 refuted. Part B: `fl0w-check-b1` **running** (shell runtime against the simulation on disk) and `fl0w-check-b2` **running** (simulation fidelity to the research, simulation correctness, the eleven test classes — started 21:59 after `core-sim` applied the idle rule, the sizes and the speed cap; the logo-screen positions were resent); `fl0w-check-b3` (renderer code against the contract and the Canvas documentation) starts when `app-render` finishes the art changes (its start was resent at 21:59). Then a second look at the re-rendered images. |
+| 9 | Check workflow: compile risk, fidelity, tests | workflow + helpers | no open important findings | part A **done** 2026-12-18 (7 agents, 3.5 h): build/CI — 1 confirmed minor (manifest lacked the `LAUNCHER` category) — **fixed by `app-shell`**, which also added `.claude/settings.local.json` to `.gitignore`; campaign data — no findings; audio — 3 confirmed minors (click when an effect voice is stolen, `NaN` guard in `toSample`, one over-tight test threshold) — **fixed by `audio`**, which added `EffectVoiceTest` (3 tests) for the fade; 2 refuted. Part B: `fl0w-check-b1` **done** 2026-12-18 (2 agents, 25 min): shell runtime — 4 findings, all confirmed: `SaveData` undeclared (core, sent), `GameView.kt:52` uses a `ViewGroup` property on a `View` (compile error), triggers never latch `pressOk` on the controls screen, saving on `CampaignComplete` precedes the unlock — the three shell fixes sent to `app-shell`. `fl0w-check-b2` **done** 2026-12-18 (6 agents; its test verifier died on the quota): fidelity 6 findings and correctness 5 of 6 confirmed by a second reviewer, 1 refuted (the cost of `scanCircles`); 15 findings on the tests left unverified — all listed under the quota interruption above and sent to `core-sim`; `fl0w-check-b3` (renderer) never ran — killed by the quota; run it again only if CI and the emulator leave doubts. |
 | 10 | README and final docs | orchestrator | written | README written 2026-12-18 (no licence section yet: the owner chooses the licence before or after publishing) |
 | 11 | Public GitHub repo `fl0w` + Actions, fix CI errors | orchestrator | later — deferred by the user | deferred |
 
@@ -150,6 +150,37 @@ fresh helper from its plan file.
   (or add `LICENSE` right after).
 - Licensing: a public repository named `fl0w` as an unofficial tribute; the README says so.
 
+## ⚠ Quota interruption (2026-12-18, about 22:30 local time) — resolved by the user
+
+Every model request returned `429 [1310] Weekly/Monthly Limit Exhausted` (reset was announced
+for 2026-12-23 14:17:23). `core-sim` and `app-render` died on it while working, the
+`fl0w-check-b3` renderer review never ran, and the test verifier of `fl0w-check-b2` died.
+**The user then reset the limit ("limit has been reset. continue")** and all three helpers
+were resumed by message with the full list of what is open. The reviews are expensive
+(part A ≈ 860k subagent tokens, part B ≈ 840k): prefer the compiler and the emulator now.
+
+**Open with `core-sim` after the resume (one message, parts A, B, C):**
+- A, compile: `SaveData` declared nowhere; `spawnTravel` called without `near`/`far`;
+  `Food.kt:105` 'player'; `Organism.kt:143` `pow`.
+- B, confirmed by the review: `enterLogo()` reset the campaign to Snake (lost the saved
+  creature); travel food that was eaten never came back, stranding a player who returns to a
+  level; food spawned on a plane before it is populated; the Credit Snake could gain a circle
+  (`circleCap` 0); at the segment limit a full body could be emptied without evolving; the
+  Manta's rush must cost a tail segment (rule 8 changed: unavailable below four segments);
+  iterator allocations in the step path.
+- C, fourteen findings on the tests, unverified: out-of-bounds index, values read after the
+  move, reversed body order, wrong list lengths and circle counts, shared `InputState`
+  across three games, a three-segment rule applied to puffer fish, missing coverage.
+- `audio`: `Bed.kt:134` `pow`. `app-render`: the credit-circle stand-in out of `level.png`,
+  body core alpha to about 0.7 with a nucleus per segment.
+
+**Resume at any time in this order:**
+1. Wait for "A done" from `core-sim` and the fix from `audio`; commit (`git add` by explicit
+   paths, sandbox off) with the tree as it stands; push.
+2. Read CI (`gh run view <id> --log-failed`); route; repeat until green.
+3. `tv-smoke.yml` by hand; screenshots; fix.
+4. Renderer review and remaining check work only if CI and the emulator leave doubts.
+
 ## Next steps (after the user's "review, proceed, test, emulate, final app on Actions" of 2026-12-18)
 
 Order of work; tick off here so that work can resume anywhere.
@@ -162,17 +193,35 @@ Order of work; tick off here so that work can resume anywhere.
    documentation) → fixes.
 3. [ ] Tree check before git: no stray files (`.DS_Store`, `.claude/settings.local.json` are
    ignored; nothing under `/tmp` is needed); `docs/` complete and current.
-4. [ ] GitHub phase — **authorised by the user**: "give final app at the end which should
+4. [~] GitHub phase — **authorised by the user**: "give final app at the end which should
    build … run on gh actions".
-   - `git init` locally, branch `main`, first commit of the whole tree (no wrapper jar).
-   - `gh repo create fl0w --public --source=. --push` (needs `gh` and git credentials: run
-     these few commands with the sandbox off, one at a time; they were refused inside it).
-   - Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).
+   - [x] Local `git init` on `main`; first commit `91d6c1d` "fl0w: initial import", 135 files.
+   - [x] `gh repo create fl0w --public --source=. --push` → **https://github.com/Anoopnk/fl0w**.
+     The first push was refused (GH007: it would publish a private email address). Fixed with a
+         repository-local `user.email` of GitHub's noreply address and `--amend --reset-author`;
+         the global git config was not touched.
+   - [x] Pushed; CI run 50390179927 started 2026-12-18T21:16Z (first compile ever).
+   - [x] Run 1 **failed** as expected, with few errors — infrastructure fine (checkout, JDK 17,
+         Gradle 8.9 provisioned, wrapper generated, Actions inputs valid):
+         - sim: `Food.kt:105` unresolved 'player'; `Game.kt:98,100,104,107` unresolved
+           `SaveData`, `unlocked`, `creditsSeen`; `Levels.kt:45–46` missing arguments
+           'near'/'far'; `Organism.kt:143` `pow` type mismatch → sent to `core-sim`.
+         - synth: `Bed.kt:134` `pow` type mismatch → sent to `audio`.
+         - app: `AndroidManifest.xml` `hdr` is not a `configChanges` value at SDK 35 → sent to
+           `app-shell`, with a request to pre-read its Kotlin before the first app compile.
+         - The app module's Kotlin has not compiled yet (the build stopped before it).
+   - How to read a run: `gh run view <id> --log-failed > <file>` with the sandbox off writes to
+     the unsandboxed temp dir (`/private/var/folders/.../T/`), not the sandbox's `/tmp/claude-502`.
+   - [ ] Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).
      Every compile error and failing test goes back to the owning helper; commit and push;
      repeat until green.
-   - Start `tv-smoke.yml` by hand (`gh workflow run`): emulator run, screenshots artifact.
+   - [ ] Start `tv-smoke.yml` by hand (`gh workflow run`): emulator run, screenshots artifact.
      Fix until green; look at the screenshots.
-   - The final app is the `app-debug` APK artifact of the last green `CI` run.
+   - [ ] The final app is the `app-debug` APK artifact of the last green `CI` run.
+   - How git commands work here: inside the sandbox `.git` is not writable ("Operation not
+     permitted"), so each git/gh write command runs with the sandbox off, **one simple command
+     at a time** — compound commands with pipes and `git add -A` were denied; `git add` with
+     explicit paths was allowed.
 5. [ ] Update README (status, how to get the APK), this journal, and the architecture doc
    with anything CI changed.
 
