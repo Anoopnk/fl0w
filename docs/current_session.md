@@ -75,6 +75,10 @@ heartbeat.
 
 ## Task list
 
+All pieces below are done; the statuses in the rows are the working history. What is still
+open is in "Result" above: the release awaiting the owner's approval, the licence, a real
+television.
+
 | # | Piece | Owner | Acceptance check | Status |
 |---|---|---|---|---|
 | 1 | Research the original | `research-original` | document answers A–K with sources | done |
