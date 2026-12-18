@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">fl0w</string>
+
+    <string-array name="controls_lines">
+        <item>D-pad or stick: swim</item>
+        <item>OK: special ability</item>
+        <item>Back: pause</item>
+    </string-array>
+
+    <string name="controls_hint">Press OK</string>
+
+    <string name="pool_hint">Swim into an egg to change creature · Eat the red food to begin</string>
+
+    <string-array name="credits_lines">
+        <item>fl0w</item>
+        <item>an unofficial tribute</item>
+        <item>to the original flOw</item>
+        <item></item>
+        <item>made by thatgamecompany</item>
+        <item>Jenova Chen — design</item>
+        <item>Nicholas Clark — design</item>
+        <item>Austin Wintory — music</item>
+        <item>Kellee Santiago — producer</item>
+        <item>John Edwards — engineering</item>
+        <item>published by Sony Computer Entertainment in 2007</item>
+        <item></item>
+        <item>this port</item>
+        <item>built anew for Android TV</item>
+        <item>written in Kotlin</item>
+        <item>no original art, sound or code</item>
+        <item>everything drawn and synthesised while you play</item>
+        <item></item>
+        <item>played with a remote or a joystick</item>
+        <item></item>
+        <item>thank you for swimming</item>
+        <item></item>
+        <item>flOw is the work of thatgamecompany</item>
+        <item>this fan port is not affiliated with it</item>
+    </string-array>
+
+</resources>

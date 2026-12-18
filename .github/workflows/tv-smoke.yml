@@ -1,0 +1,91 @@
+# NOT YET VALIDATED: this workflow has never been run. Start it by hand
+# (Actions > "TV smoke test" > Run workflow) once the repository is on GitHub, and fix
+# what it reports. It is kept out of CI on purpose: an emulator job is slow and flaky
+# compared with the unit tests and the build.
+#
+# What it does: builds the debug and test APKs, starts an Android TV emulator, runs
+# app/src/androidTest/.../SmokeTest.kt on it (leave the controls screen with OK, get into play,
+# steer with the D-pad, pause and resume) and uploads the three screenshots the test takes plus
+# the instrumentation reports.
+#
+# The emulator image is system-images;android-36;android-tv;x86_64, the only Android TV image
+# for a 64-bit x86 guest (https://dl.google.com/android/repository/sys-img/android-tv/sys-img2-3.xml);
+# the device profile is the SDK's own "Television (720p)".
+# The emulator-runner runs each line of `script` as its own `sh -c`, so shell variables cannot
+# cross lines: the Gradle run and the adb pull share one line.
+name: TV smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke test on an Android TV emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+          cache-provider: basic
+
+      # The emulator needs KVM on the hosted Linux runners.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Generate the Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9
+
+      - name: Run the smoke test on an Android TV emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: android-tv
+          arch: x86_64
+          profile: tv_720p
+          disable-animations: true
+          # leaveApksInstalledAfterRun: AGP uninstalls the app after connected tests, which
+          # would delete the app's external files directory and the screenshots with it.
+          # The pull runs even when the tests fail, so that whatever was captured is uploaded.
+          # Fallback if scoped storage refuses the pull on this image: read the three files as
+          # the app itself (this is a debug build, so run-as works).
+          script: |
+            adb shell wm dismiss-keyguard
+            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest; result=$?; adb pull /sdcard/Android/data/tv.flow.game/files tv-smoke/screenshots || { mkdir -p tv-smoke/screenshots; for f in controls.png logo.png paused.png; do adb exec-out run-as tv.flow.game cat /sdcard/Android/data/tv.flow.game/files/$f > tv-smoke/screenshots/$f || rm -f tv-smoke/screenshots/$f; done; }; exit $result
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tv-smoke-screenshots
+          path: tv-smoke/screenshots/
+          if-no-files-found: warn
+
+      - name: Upload the instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tv-smoke-reports
+          path: |
+            app/build/reports/androidTests/connected/debug/
+            app/build/outputs/androidTest-results/connected/debug/
+          if-no-files-found: ignore

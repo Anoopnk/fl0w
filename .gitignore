@@ -1,0 +1,23 @@
+# Gradle build output and state
+.gradle/
+build/
+.kotlin/
+
+# The wrapper is generated on demand (CI runs `gradle wrapper`); it is not committed
+gradle/wrapper/
+gradlew
+gradlew.bat
+
+# Python bytecode of the banner script
+__pycache__/
+
+# Local machine
+local.properties
+.claude/settings.local.json
+
+# IDE
+.idea/
+*.iml
+
+# macOS
+.DS_Store

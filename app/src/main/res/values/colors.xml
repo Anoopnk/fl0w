@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- The pool and logo water; the TV banner script uses the same colours. -->
+    <color name="launcher_water">#103A5C</color>
+
+    <!-- The player creature: pale body circles with a blue nucleus. -->
+    <color name="creature_core">#E6F4FBFF</color>
+    <color name="creature_mid">#73F4FBFF</color>
+    <color name="creature_edge">#00F4FBFF</color>
+    <color name="creature_nucleus">#999FD8FF</color>
+
+</resources>

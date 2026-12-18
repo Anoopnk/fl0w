@@ -1,0 +1,183 @@
+# fl0w for Android TV — session journal
+
+This file is the orchestrator's resume point. It records where things stand, who is doing what,
+decisions taken, open questions and the ordered next steps. Update it after every decision,
+hand-out and merge.
+
+## Goal
+
+Port the game **flOw** (PlayStation 3 version, 2007) to **Android TV**, playable with the
+**TV remote (D-pad)** or a **joystick**, matching the original cleanly. Native Kotlin app:
+a pure-Kotlin simulation core and an Android shell that draws with Canvas. Named **fl0w**
+(digit zero).
+
+## Constraints from the user (their words)
+
+- "port the gaem flOw to android TV to be played with tv remote, or joystick"
+- "you can use dynamic workflow and up to 5 teammates for developement and check"
+- "use gh to make a public github repo and use github action for build tests"
+- "Do not build on this workstation."
+- "prepare the game and port it cleanly to match the orignal. you can do this github thing later.
+  Start with the game port now."
+- Reference: **"PS3 version 2007"**. Stack: **"Native Kotlin + Canvas"** (both the user's picks).
+- Name: **"make it fl0w"**. "Don't worry about cache, you be the orchestrator".
+- 2026-12-18, later: "review it with another agent and proceed. test, simulate, emulates and
+  give final app at the end which should build should ultimately run on gh acitons. maintain
+  and update docs in docs/ to keep track of the project progress, so you can resume if
+  interuptted." — So the GitHub phase is authorised now: public repository, Actions builds,
+  emulator run, the APK as the final app. Testing, simulation and emulation happen in Actions,
+  never on this machine. This journal is the resume point and is updated at every step.
+
+So: nothing is built on this machine; GitHub (repo + Actions) comes after the game; no cache
+heartbeat.
+
+## Environment facts
+
+- Project directory `/Volumes/source/projects/flOw` — **not a git repository**, was empty at start.
+- Available: node v24, npm, python 3, git, gh 2.101. **No Java, no Gradle, no Android SDK.**
+- `gh` could not be verified from the sandbox (moderator hook timed out) — leave for the GitHub phase.
+- Bash runs in a sandbox; a moderator judges commands and may refuse them. It refused
+  `cachebeat` and one `gh` check; plain `find`/`grep` pass.
+- A helper dies when one response exceeds the 32,000-token output limit.
+
+## What the research established (2026-12-18)
+
+`docs/ORIGINAL_RESEARCH.md` (847 lines, sourced). The PS3 game, briefly:
+
+- **Red travel food dives one level, blue rises one level.** (My recollection had it inverted.)
+- Health circles protect a creature; any creature can bite a circle off any other — no size rule.
+  Losing the last circle **moves the player one level up with one circle back**, keeping its size.
+- Growth: food dots fill segments; when all are full a new segment is added. Evolution food adds
+  a circle, then evolves a segment (five stages). Flower = angry for a while.
+- 16 levels per creature; five creatures in unlock order — Snake, Jelly Fish, Manta, Electric
+  Eel, Predator — each with a button ability; the game-complete ball on level 16 unlocks the
+  next; then a Credit Snake campaign of credit text. Selection pool with eggs; controls and logo
+  screens; Start = pause plane (rises half a level; red resumes, blue goes to the pool).
+- Levels are stacked planes seen in perspective; the camera dollies between them; the camera
+  does not zoom out much with size; status tints white / blue / red / yellow.
+- Nothing of the original is under an open licence: rules may be re-implemented, no asset, name
+  or sound may be copied. The 2008 expansion (Man O' War, camera food, winged food, spike fish)
+  is left out of this port.
+
+## Task list
+
+| # | Piece | Owner | Acceptance check | Status |
+|---|---|---|---|---|
+| 1 | Research the original | `research-original` | document answers A–K with sources | done |
+| 2 | Architecture contract v2 (PS3-faithful) | orchestrator | `docs/ARCHITECTURE.md` rewritten | done |
+| 3 | Campaign data: 5 × 16 levels, credits, colours | `core-campaigns` | `CampaignsTest` written; 24 credit lines | delivered (9 files, 400 lines, 12 tests) — under review in workflow `fl0w-check-a` |
+| 4 | Simulation v2: circles, dots, abilities, planes, states | `core-sim` | contract matched; eleven test groups written | delivered (21 files, 2307 lines; 11 test classes, 2343 lines; uncompiled). All four changes applied (idle rule, `Size` factors, speed cap at 24 segments, logo positions). Under review in `fl0w-check-b2` |
+| 5 | Renderer v2: planes in perspective, circles, food kinds, screens | `app-render` | `docs/art/*.png` reviewed; code matches art direction | delivered (14 files, 2210 lines; six images in `docs/art/`). Images reviewed by me 2026-12-18: nine art changes sent (light and glow, cilia, food, water, depth between planes, dive frame, logo positions, credits, two unnamed props). Code review `fl0w-check-b3` after the art changes |
+| 6 | Audio v2: new events and states | `audio` | API per contract; tests written | delivered (31 files, 3064 lines; values predicted with a Python model, nothing compiled) — under review in workflow `fl0w-check-a2` |
+| 7 | Shell v2: strings, saved fields, smoke test, CI | `app-shell` | reviewed against the contract | delivered; check workflow reviews it (banner carries "fl0w"; plain `adb pull`; smoke-test waits up to 20 s) |
+| 8 | Review the prototype images | orchestrator | changes sent if needed | pending (after 5) |
+| 9 | Check workflow: compile risk, fidelity, tests | workflow + helpers | no open important findings | part A **done** 2026-12-18 (7 agents, 3.5 h): build/CI — 1 confirmed minor (manifest lacked the `LAUNCHER` category) — **fixed by `app-shell`**, which also added `.claude/settings.local.json` to `.gitignore`; campaign data — no findings; audio — 3 confirmed minors (click when an effect voice is stolen, `NaN` guard in `toSample`, one over-tight test threshold) — **fixed by `audio`**, which added `EffectVoiceTest` (3 tests) for the fade; 2 refuted. Part B: `fl0w-check-b1` **running** (shell runtime against the simulation on disk) and `fl0w-check-b2` **running** (simulation fidelity to the research, simulation correctness, the eleven test classes — started 21:59 after `core-sim` applied the idle rule, the sizes and the speed cap; the logo-screen positions were resent); `fl0w-check-b3` (renderer code against the contract and the Canvas documentation) starts when `app-render` finishes the art changes (its start was resent at 21:59). Then a second look at the re-rendered images. |
+| 10 | README and final docs | orchestrator | written | README written 2026-12-18 (no licence section yet: the owner chooses the licence before or after publishing) |
+| 11 | Public GitHub repo `fl0w` + Actions, fix CI errors | orchestrator | later — deferred by the user | deferred |
+
+## Helpers
+
+All share the working directory (no git yet, so no worktrees); each owns strict paths.
+
+| Name | Kind | Job | Plan | Status |
+|---|---|---|---|---|
+| `research-original` | subagent | research | `docs/plans/research-original.md` | finished |
+| `core-sim` | subagent | simulation (`sim/**` except the campaign data) | `docs/plans/core-sim.md` (v2) | **done** (four follow-up changes applied); on standby for review findings |
+| `core-campaigns` | subagent | `LevelSpec.kt`, `Campaigns.kt`, `<Kind>Levels.kt`, `CampaignsTest.kt` | `docs/plans/core-campaigns.md` | **done** (rulings on seven points applied; review: no findings) |
+| `audio` | subagent | `synth/**`, `app/.../audio/**` | `docs/plans/audio.md` (v2) | **done** (deviations accepted: six test files, wet share as cross-fade, 0.25 s fade before pause, silent on failure) |
+| `app-shell` | subagent | Gradle, manifest, resources, input, `GameView`, `MainActivity`, CI | `docs/plans/app-shell.md` (v2 parts) | **done** (follow-ups applied); notes in `/tmp/claude-502/flow-app-shell.md` |
+| `app-render` | subagent | `app/.../render/**`, `docs/art/*.png` | `docs/plans/app-render.md` (v2) | delivered; applying nine art changes and re-rendering the images |
+
+Five development helpers are out, which is the user's limit for teammates. The check phase goes
+through a workflow; fixes go back to these helpers by message.
+
+**Output-limit rule:** one file per Write call, about 200 lines per file at most, no whole-file
+Edits, short reasoning before each tool call. Sent to every helper after `audio` died at its
+start. If a helper dies this way again, resume it by message; if that keeps failing, start a
+fresh helper from its plan file.
+
+## Decisions
+
+- Reference PS3 version; native Kotlin + Canvas; two Gradle modules (`:core`, `:app`).
+- Name `fl0w` for repository, Gradle root project, app name and wordmark; package and
+  application id stay `tv.flow.game`.
+- The simulation follows the research, not my first design: version 2 of the contract
+  (`docs/ARCHITECTURE.md` §4) and of the plans replace the provisional seven-strata design.
+- Campaign data lives in its own files so that content can change in one place.
+- No menus, as in the original: a controls screen, a logo screen, a selection pool, credit text.
+  Back on those three screens exits the app (`exitRequested`). In play, Back goes to the pause
+  plane. On activity resume in `PLAY`, the creature retires to the pause plane.
+- Found by `app-shell`, approved: no `AXIS_TRIGGER` (use `AXIS_LTRIGGER`, `AXIS_RTRIGGER`,
+  `AXIS_BRAKE`, `AXIS_GAS`); Kotlin **2.2.21** (with AGP 8.7.3, Gradle 8.9, JDK 17, SDK 35,
+  min 26); the smoke workflow keeps the app installed after the test so screenshots survive.
+- Smoke test reaches `PLAY` by placing food in front of the player's mouth on the main thread
+  (option A of `app-shell`), then steers with the D-pad and pauses and resumes with Back.
+- Player numbers: cruise `2.4 × (40 + 3 × body segments + 6 × stages)` world units per second
+  (about 125 when fresh), turn 4.7 rad/s, boost up to at least 480.
+- Segment radius **28** world units (56 design pixels across) — raised from 18 after
+  `app-render` showed creatures would be unreadable on a television. `Camera.zoom` stays 1.
+- CI cache: `cache-provider: basic` in both workflows (no commercial cache service).
+- `app-shell` delivered 2026-12-18: AGP 8.7.3 / Gradle 8.9 / Kotlin 2.2.21 / JDK 17 / SDK 35 /
+  min 26; actions at checkout@v7, setup-java@v6, setup-gradle@v6, setup-android@v4,
+  upload-artifact@v7, android-emulator-runner@v2; `KeyMap.buttonsFor` returns a bitmask; extra
+  classes `GameInput`, `StickSelector`; `tv-smoke.yml` uses API 36 android-tv x86_64.
+- `core-sim` wrote nothing for its first hour and was killed once by the output limit; told to
+  start writing at once from the version-2 plan. It then delivered everything in about an hour.
+- After delivery, decided on 2026-12-18 (applied in §4 and the plans):
+  - auto-pause counts only idle input (aim length below 0.05, button released); a D-pad
+    direction held unchanged is input and resets the 12 s timer;
+  - `Size` scale factors lowered so the largest creature is not five screens long:
+    TINY 0.45, SMALL 0.7, NORMAL 1, MEDIUM 1.25, LARGE 1.5, BIG 1.9, VERY_BIG 2.4, GIANT 3,
+    EXTRA_LARGE 3.6;
+  - the speed formula counts body segments up to 24, so the largest computer creature does not
+    outrun a boosting player;
+  - logo screen: fish at (0, 300), food at (0, 20), so the food does not sit on the wordmark.
+- Accepted from `core-sim`: the Manta's rush costs a tail segment only above three segments;
+  computer creatures never use abilities; a stunned creature can still bite; the player cannot
+  bite during `LEVEL_CHANGE` and `HURT`; pause plane → pool cuts instead of dollying.
+- Art review of the six reference images (2026-12-18): right direction, but matte and flat
+  against the luminous PS3 look. Nine changes sent to `app-render`: glow on creatures and food,
+  shorter and denser cilia, brighter food, richer water with light shafts, the plane below
+  pushed back, a dive frame that shows the dolly, logo positions, fainter credit lines of the
+  plane below, and two unnamed props in `level.png`. Segment radius stays 28.
+- `controls_lines` is three string-array items (fixed by `app-shell` after the renderer flagged
+  it).
+
+## Open questions
+
+- Whether to commit locally during development — not asked (the user deferred git to GitHub).
+- Licence of the port's code — not chosen; ask the owner before the repository is made public
+  (or add `LICENSE` right after).
+- Licensing: a public repository named `fl0w` as an unofficial tribute; the README says so.
+
+## Next steps (after the user's "review, proceed, test, emulate, final app on Actions" of 2026-12-18)
+
+Order of work; tick off here so that work can resume anywhere.
+
+1. [ ] Reviews running: `fl0w-check-b1` (shell runtime) and `fl0w-check-b2` (simulation
+   fidelity, correctness, tests). Route confirmed findings to `app-shell` / `core-sim`; fixes
+   applied; note them under Decisions.
+2. [ ] `app-render`: nine art changes applied, images re-rendered → look at `docs/art/*.png`
+   again → run `fl0w-check-b3` (renderer code against the contract and the Canvas
+   documentation) → fixes.
+3. [ ] Tree check before git: no stray files (`.DS_Store`, `.claude/settings.local.json` are
+   ignored; nothing under `/tmp` is needed); `docs/` complete and current.
+4. [ ] GitHub phase — **authorised by the user**: "give final app at the end which should
+   build … run on gh actions".
+   - `git init` locally, branch `main`, first commit of the whole tree (no wrapper jar).
+   - `gh repo create fl0w --public --source=. --push` (needs `gh` and git credentials: run
+     these few commands with the sandbox off, one at a time; they were refused inside it).
+   - Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).
+     Every compile error and failing test goes back to the owning helper; commit and push;
+     repeat until green.
+   - Start `tv-smoke.yml` by hand (`gh workflow run`): emulator run, screenshots artifact.
+     Fix until green; look at the screenshots.
+   - The final app is the `app-debug` APK artifact of the last green `CI` run.
+5. [ ] Update README (status, how to get the APK), this journal, and the architecture doc
+   with anything CI changed.
+
+Notes for the GitHub phase:
+- No licence has been chosen; the repository goes public without a `LICENSE` file (all rights
+  reserved by default) unless the owner names one.
+- Commit messages carry no attribution lines (none were given in this conversation).
+- The first CI run is the first compile of about 12,000 lines of Kotlin: expect several rounds.
