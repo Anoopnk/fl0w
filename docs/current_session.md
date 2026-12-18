@@ -11,6 +11,20 @@ Port the game **flOw** (PlayStation 3 version, 2007) to **Android TV**, playable
 a pure-Kotlin simulation core and an Android shell that draws with Canvas. Named **fl0w**
 (digit zero).
 
+## Result (2026-12-18)
+
+- **Repository:** https://github.com/Anoopnk/fl0w — public, branch `main`, app code last
+  changed in commit `b591b75`.
+- **Build green:** CI run 50398872133 on `b591b75` — `Engine tests` (147 tests, none failed)
+  and `Android build and tests` (unit tests pass, debug APK built, 1.05 MB).
+- **Emulator green:** `TV smoke test` run 50399343193 on `b591b75` — all three instrumentation
+  tests pass on an Android 16 TV image; screenshots in its `tv-smoke-screenshots` artifact.
+- **The app:** the debug APK is the `app-debug-apk` artifact of the green `CI` run (Actions tab).
+- **Not done:** a GitHub **release** with the APK attached. The moderator refused
+  `gh release create` until the owner approves publishing in the chat. The prepared command is
+  at the end of "Next steps". No `LICENSE` (the owner has not chosen one). Nothing has been
+  played on a real television.
+
 ## Constraints from the user (their words)
 
 - "port the gaem flOw to android TV to be played with tv remote, or joystick"
@@ -279,6 +293,29 @@ Order of work; tick off here so that work can resume anywhere.
    - [x] CI run **50398247142** and **smoke run 3 (50398267145)** started 22:06Z on `ebf0278` —
          results in `/tmp/claude-502/ci8.txt` (reports in `/tmp/claude-502/reports8/`) and
          `/tmp/claude-502/smoke3.txt` (screenshots in `/tmp/claude-502/smoke3-shots/`).
+   - [x] Run 8 (50398247142): **147 tests, 1 failed** — the random-input stability loops now
+         run and pass. The last failure was real: a creature at its circle cap with segments
+         still below stage 5 swallowed evolution food with no effect and it was neither used
+         nor released. **Fixed by me** in `Digestion.kt` (`evolveInTransit`: when `evolve()`
+         can do nothing, the food is let go unused at the tail, as the original does); commit
+         `b591b75`.
+   - [x] CI run **50398872133** on `b591b75`: **green** — 147 engine tests, none failed;
+         Android job green; `app-debug.apk` (1,053,715 bytes) in its `app-debug-apk` artifact.
+   - [x] **Smoke run 4 (50399343193)** on `b591b75`: **green** — three tests on the Android 16
+         TV image.
+   - [ ] **Release `v0.1.0` with the APK — refused by the moderator: needs the owner's
+         approval in the chat.** The notes are written; when approved, run with the sandbox off:
+         `gh release create v0.1.0 <app-debug.apk> --target <sha of b591b75> --title
+         "fl0w v0.1.0" --notes-file <notes>` (download the APK from the green run first).
+         Until then the app is the `app-debug-apk` artifact of CI run 50398872133.
+   - [x] README updated (status, where the APK is); this journal is the complete record.
+   - Local temporary files (logs, reports, screenshots, the APK) under `/tmp/claude-502/` were
+         deleted at the end; everything is in Actions.
+   - [x] **Smoke run 3 (50398267145) passed** on `ebf0278`, screenshots in
+         `/tmp/claude-502/smoke3-shots/`. Seen and right: the controls screen is water and
+         text only; the pause plane shows the player between its red travel cell (chevron
+         down: back to the level) and its blue one (chevron up: to the pool), with the level
+         below faint beneath the haze.
    - How to read a run: `gh run view <id> --log-failed > <file>` with the sandbox off writes to
      the unsandboxed temp dir (`/private/var/folders/.../T/`), not the sandbox's `/tmp/claude-502`.
    - [ ] Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).

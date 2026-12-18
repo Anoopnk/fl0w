@@ -41,9 +41,22 @@ Pause is the game's own: the creature rises half a level to an empty plane. Back
 food returns to the level; the blue food takes it to the selection pool. The creature also
 retires there by itself after twelve seconds without input.
 
+## Status
+
+- Everything is built and tested in GitHub Actions: 147 engine tests (the rules of the
+  simulation, the campaign data, the synthesiser), the app's unit tests (keys and joystick,
+  preferences, the audio queue), and a smoke test on an Android 16 TV emulator that launches
+  the game, plays from the controls screen into the first level with key presses, steers with
+  the D-pad, pauses and resumes.
+- **It has not been played on a real television.** Frame rate, sound, the feel of the controls
+  and the look on an actual set are unverified.
+- The APK is a debug build, signed with the debug key: right for installing over ADB, not for a
+  store.
+
 ## Getting it onto a television
 
-1. Open the **Actions** tab, choose the latest **CI** run and download the `app-debug` artifact.
+1. Download `app-debug.apk` from the **Releases** page, or open the **Actions** tab, choose the
+   latest **CI** run and download its `app-debug-apk` artifact.
 2. Install it over ADB: `adb install app-debug.apk`. Unknown sources must be allowed on the TV.
 
 The game needs Android 8.0 (API 26) or later. It is built for TVs and also installs on phones
