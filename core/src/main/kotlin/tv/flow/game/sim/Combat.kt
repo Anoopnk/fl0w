@@ -13,6 +13,8 @@ internal class Target {
     var y = 0f
     /** Distance from the biter's head. */
     var dist = Float.MAX_VALUE
+    /** False when nothing was in reach: `dist` alone cannot say so, since its square root is finite. */
+    var found = false
 }
 
 /**
@@ -22,6 +24,7 @@ internal class Target {
  */
 internal fun Game.findTarget(o: Organism, plane: Plane, withPlayer: Boolean, frontOnly: Boolean, out: Target) {
     out.dist = Float.MAX_VALUE
+    out.found = false
     out.organism = null
     out.segment = null
     out.food = null
@@ -45,6 +48,7 @@ internal fun Game.findTarget(o: Organism, plane: Plane, withPlayer: Boolean, fro
         if (frontOnly && d2 <= near2) o.mouthNear = true
         if (d2 < out.dist) {
             out.dist = d2
+            out.found = true
             out.x = f.x
             out.y = f.y
             out.food = f
@@ -61,6 +65,7 @@ internal fun Game.findTarget(o: Organism, plane: Plane, withPlayer: Boolean, fro
 /** The nearest lit circle a creature could bite, anywhere around it; false when there is none. */
 internal fun Game.nearestCircle(o: Organism, plane: Plane, withPlayer: Boolean, out: Target): Boolean {
     out.dist = Float.MAX_VALUE
+    out.found = false
     out.organism = null
     out.segment = null
     out.food = null
@@ -69,7 +74,7 @@ internal fun Game.nearestCircle(o: Organism, plane: Plane, withPlayer: Boolean, 
     for (i in list.indices) scanCircles(o, list[i], reach2, 1f, 0f, false, 0f, out)
     if (withPlayer) scanCircles(o, player, reach2, 1f, 0f, false, 0f, out)
     out.dist = sqrt(out.dist)
-    return out.dist < Float.MAX_VALUE
+    return out.found
 }
 
 internal fun scanCircles(
@@ -91,6 +96,7 @@ internal fun scanCircles(
         if (frontOnly && d2 <= near2) o.mouthNear = true
         if (d2 < out.dist) {
             out.dist = d2
+            out.found = true
             out.x = s.x
             out.y = s.y
             out.organism = c
@@ -113,7 +119,7 @@ internal fun Game.resolveBites(plane: Plane, withPlayer: Boolean, playerBites: B
 
 private fun Game.biteIfClose(o: Organism, plane: Plane, withPlayer: Boolean) {
     findTarget(o, plane, withPlayer, true, target)
-    if (target.dist > o.mouthRadius) return
+    if (!target.found || target.dist > o.mouthRadius) return
     val f = target.food
     if (f != null) {
         eatFood(o, f, plane)

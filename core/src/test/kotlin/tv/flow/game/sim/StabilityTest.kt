@@ -51,7 +51,7 @@ class StabilityTest {
         g.hatch(kind, 0f, Tuning.POOL_PLAYER_Y)
         g.toPlay()
         val levels = g.lastLevel + 1
-        assertEquals(7, levels.takeIf { kind == CreatureKind.CREDIT_SNAKE } ?: 16)
+        assertEquals(if (kind == CreatureKind.CREDIT_SNAKE) 7 else 16, levels)
         val input = InputState()
         var level = 0
         for (i in 0 until 3600) {

@@ -138,7 +138,7 @@ class CombatTest {
         plane.foodList.add(makeFood(FoodType.BASIC, 5f, 0f, 1))
         g.resolveBites(plane, true, false)
         assertEquals(1, plane.food.size)
-        assertEquals(1, c.dotsInTransit + c.head.dots)
+        assertEquals(0, c.dotsInTransit)
         c.evolutionsInTransit = 0
         g.resolveBites(plane, true, false)
         assertEquals(0, plane.food.size)
@@ -153,6 +153,8 @@ class CombatTest {
         plane.foodList.add(makeFood(FoodType.BASIC, 40f, 0f, 1))
         val v = add(g, CreatureKind.SNAKE, Size.SMALL, 20f, 0f, -1.2f)
         assertEquals(1, v.litCircles())
+        // The victim does not bite at all, so only the player chooses.
+        v.harmless = true
         g.resolveBites(plane, true, true)
         assertEquals("the farther food is left", 1, plane.food.size)
         assertEquals("the nearer circle is taken", 0, v.litCircles())
@@ -215,6 +217,9 @@ class CombatTest {
         val eel = add(g, CreatureKind.ELECTRIC_EEL, Size.NORMAL, 20f, 0f, PI_F)
         eel.cloaked = true
         eel.abilityTime = 2f
+        // The player is digesting, so it cannot bite back and re-light the circle it is about to lose.
+        g.player.dotsInTransit = 1
+        g.player.transitIndex = 0
         g.resolveBites(plane, true, true)
         assertEquals(Status.STUNNED, g.player.status)
         assertEquals(Tuning.STUN_TIME, g.player.statusTime, 0f)

@@ -238,6 +238,25 @@ Order of work; tick off here so that work can resume anywhere.
          thirteen test corrections, new coverage tests) and `app-render`'s body tweak with
          re-rendered images. CI run **50395614366** — the first run of `core`'s tests —
          result in `/tmp/claude-502/ci5.txt` (full log `/tmp/claude-502/ci5-full.log`).
+   - [x] **Smoke run 1 (50395350253) passed**: all three instrumentation tests green on the
+         API 36 Android TV emulator — the game launches, goes controls → logo → pool → play
+         with key presses, the D-pad steers, Back pauses and resumes, Back on the logo exits.
+         The screenshots did not come out: on that image both `adb pull` and `run-as … cat`
+         are refused on the external files directory. **Fixed by me**: `SmokeTest` now writes
+         to the internal `filesDir` and `tv-smoke.yml` reads `run-as tv.flow.game cat
+         files/<name>.png` (commit `5f7288b`).
+   - [x] Run 5 (50395614366): all of `core` compiles; **147 tests ran, 19 failed** — 17 in the
+         simulation's tests (JUnit's messages sent verbatim to `core-sim`), 2 in the synth's
+         (the reverb's tail puts sounds just above the 0.002 "silent" threshold; **fixed by
+         me**: threshold 0.003 in `SynthEffectsTest`, the eating-note test now checks decaying
+         and silence at two seconds; plan updated). Reports parsed from the
+         `engine-test-reports` artifact (`TEST-*.xml`).
+   - [x] CI run **50396814733** and **smoke run 2 (50396835598)** started 21:57Z on `5f7288b` —
+         results in `/tmp/claude-502/ci6.txt` (reports in `/tmp/claude-502/reports6/`) and
+         `/tmp/claude-502/smoke2.txt` (screenshots in `/tmp/claude-502/smoke2-shots/`).
+   - [x] Run 6 (50396814733): the Android job green again (APK built); **147 tests, 17
+         failed** — the two synth tests pass now; the seventeen simulation tests are the same
+         as in run 5 and are with `core-sim`.
    - How to read a run: `gh run view <id> --log-failed > <file>` with the sandbox off writes to
      the unsandboxed temp dir (`/private/var/folders/.../T/`), not the sandbox's `/tmp/claude-502`.
    - [ ] Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).

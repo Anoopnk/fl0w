@@ -166,21 +166,29 @@ class AiTest {
         val small = add(g, CreatureKind.SNAKE, Size.TINY, false, false, 16f, 0f, PI_F)
         val big = add(g, CreatureKind.PREDATOR, Size.BIG, false, false, 0f, 0f, 0f)
         assertEquals(3, big.litCircles())
-        var n = 0
-        while (plane.creatures.size == 2 && n < 600) {
-            for (c in plane.creatures) {
-                g.tickOrganism(c, DT)
-                g.think(plane, false, DT)
-                c.move(DT, c.aimX, c.aimY, c.speedMul)
-                g.resolveBites(plane, false, false)
-            }
-            g.sweepDead(plane, false)
-            n++
-        }
-        assertEquals(1, n)
+        assertEquals(2f * small.headRadius, small.mouthRadius, 1e-4f)
+        assertTrue("the big one's mouth dwarfs the small one", big.mouthRadius > small.mouthRadius * 4f)
+        // While the big one does not bite back, the small one takes a circle off it: there is no size rule.
+        big.harmless = true
+        g.think(plane, false, DT)
+        small.move(DT, small.aimX, small.aimY, small.speedMul)
+        g.resolveBites(plane, false, false)
+        assertEquals("the small one bit first", 2, big.litCircles())
+        assertEquals(Status.HURT, big.status)
+        assertTrue(small.head.circleLit)
+        assertTrue(small.digesting())
+        // Biting back recharges a creature: the big one gets its lost circle back, and its one
+        // bite is the last of the small one's single circle.
+        big.harmless = false
+        big.status = Status.NORMAL
+        big.angle = 0f
+        big.placeStraight(0f, 0f)
+        g.resolveBites(plane, false, false)
+        assertEquals(0, small.litCircles())
+        assertEquals(3, big.litCircles())
+        g.sweepDead(plane, false)
         assertEquals(1, plane.creatures.size)
         assertTrue(big.alive)
-        assertEquals("the small one bit first", 2, big.litCircles())
         assertFalse(small.alive)
         assertEquals("4 bodies and the head's evolution food", 5, plane.food.size)
         assertTrue(g.drainEvents().isEmpty())

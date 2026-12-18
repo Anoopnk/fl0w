@@ -38,7 +38,7 @@ private fun Game.chooseAim(c: Organism, plane: Plane, withPlayer: Boolean, dt: F
     }
     if (!found && canBite && c.status != Status.HURT) {
         findTarget(c, plane, withPlayer, false, target)
-        if (target.dist < Float.MAX_VALUE) {
+        if (target.found) {
             aimAt(c, target.x, target.y)
             found = true
         }

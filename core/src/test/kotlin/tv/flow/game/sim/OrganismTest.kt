@@ -218,7 +218,10 @@ class OrganismTest {
     fun abilityReadinessByKind() {
         assertTrue(freshPlayer(1, CreatureKind.SNAKE, 0f, 0f, 0f).abilityReady())
         assertTrue(freshPlayer(1, CreatureKind.JELLYFISH, 0f, 0f, 0f).abilityReady())
-        assertTrue(freshPlayer(1, CreatureKind.MANTA, 0f, 0f, 0f).abilityReady())
+        val manta = freshPlayer(1, CreatureKind.MANTA, 0f, 0f, 0f)
+        assertFalse("no tail segment to spend", manta.abilityReady())
+        manta.addSegment()
+        assertTrue(manta.abilityReady())
         assertTrue(freshPlayer(1, CreatureKind.PREDATOR, 0f, 0f, 0f).abilityReady())
         val eel = freshPlayer(1, CreatureKind.ELECTRIC_EEL, 0f, 0f, 0f)
         assertEquals(Tuning.EEL_SPOTS, eel.charges)

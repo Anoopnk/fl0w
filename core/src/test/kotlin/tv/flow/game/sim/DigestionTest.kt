@@ -177,9 +177,11 @@ class DigestionTest {
         assertTrue(p.segments[1].stage > 1)
         assertEquals(0, p.evolutionsInTransit)
         assertEquals(-1, p.transitIndex)
-        // Thirty-five steps of evolution made eight circles; the last five foods left unused.
-        assertEquals(35, g.drainEvents().count { it is GameEvent.Evolve })
-        assertEquals(5, g.playerPlane.food.count { it.type == FoodType.EVOLUTION })
+        // Thirty-five steps of evolution made eight circles, the seventh still at stage 1. The next four
+        // foods take that one to stage 5; the fortieth finds nothing left to evolve and leaves unused.
+        assertEquals(5, p.segments[7].stage)
+        assertEquals(39, g.drainEvents().count { it is GameEvent.Evolve })
+        assertEquals(1, g.playerPlane.food.count { it.type == FoodType.EVOLUTION })
     }
 
     @Test

@@ -543,12 +543,12 @@ class GameFlowTest {
         input.pressLeft = true
         input.pressRight = true
         input.pressDown = true
+        g.update(DT, input)
         assertEquals(GameState.LOGO, g.state)
         assertEquals(0f, g.stateTime, 0f)
         assertFalse(input.pressOk || input.pressUp || input.pressBack || input.pressLeft || input.pressRight || input.pressDown)
         g.update(DT, input)
-        g.update(DT, input)
-        assertEquals(2 * DT, g.stateTime, 1e-6f)
+        assertEquals(DT, g.stateTime, 1e-6f)
         val h = Game(1L)
         h.update(DT, idle)
         h.update(DT, idle)
