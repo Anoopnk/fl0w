@@ -93,7 +93,10 @@ class GameRenderer(context: Context) {
         val shakeX = fx.shakeX()
         val shakeY = fx.shakeY()
         if (shakeX != 0f || shakeY != 0f) canvas.translate(shakeX, shakeY)
-        planes.drawAll(canvas, game, ambient, delta, simulated, background.quality == 0)
+        // The controls screen is text on water alone; the creature first appears on the logo.
+        if (state != GameState.CONTROLS) {
+            planes.drawAll(canvas, game, ambient, delta, simulated, background.quality == 0)
+        }
         if (shakeX != 0f || shakeY != 0f) canvas.translate(-shakeX, -shakeY)
 
         background.drawPlanktonFront(canvas, ambient, camera.x, camera.y, x0, y0, x1, y1)

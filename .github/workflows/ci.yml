@@ -33,7 +33,19 @@ jobs:
         run: gradle wrapper --gradle-version 8.9
 
       - name: Test the engine
-        run: ./gradlew --no-daemon :core:test
+        # A fresh runner is now and then refused by Maven Central (HTTP 429). The build is
+        # tried again only when a dependency could not be downloaded.
+        run: |
+          for attempt in 1 2 3 4; do
+            if ./gradlew --no-daemon :core:test > gradle.log 2>&1; then
+              cat gradle.log; exit 0
+            fi
+            cat gradle.log
+            if ! grep -q -E "Could not GET|Could not resolve|429" gradle.log; then exit 1; fi
+            echo "a dependency could not be downloaded; trying again"
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Upload test reports
         if: always()
@@ -72,7 +84,18 @@ jobs:
         run: gradle wrapper --gradle-version 8.9
 
       - name: Run the unit tests and build the debug APK
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        # Retried only when a dependency could not be downloaded (Maven Central's HTTP 429).
+        run: |
+          for attempt in 1 2 3 4; do
+            if ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug > gradle.log 2>&1; then
+              cat gradle.log; exit 0
+            fi
+            cat gradle.log
+            if ! grep -q -E "Could not GET|Could not resolve|429" gradle.log; then exit 1; fi
+            echo "a dependency could not be downloaded; trying again"
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Upload test reports
         if: always()

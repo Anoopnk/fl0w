@@ -257,6 +257,14 @@ Order of work; tick off here so that work can resume anywhere.
    - [x] Run 6 (50396814733): the Android job green again (APK built); **147 tests, 17
          failed** — the two synth tests pass now; the seventeen simulation tests are the same
          as in run 5 and are with `core-sim`.
+   - [x] Commit `f01c9f6` pushed 22:01Z: `core-sim` fixed all seventeen — **one real fault**
+         (the target search used `Float.MAX_VALUE` as "nothing found", whose square root is
+         finite, so every computer creature with nothing in reach swam to the world origin at
+         full speed and a Predator lunged there) and sixteen wrong test expectations. The
+         `StabilityTest` loops had never run in CI before this commit (an assertion with
+         expected and actual the wrong way round stopped them first), so expect a further round.
+         CI run **50397397982** — result in `/tmp/claude-502/ci7.txt` (reports in
+         `/tmp/claude-502/reports7/`).
    - How to read a run: `gh run view <id> --log-failed > <file>` with the sandbox off writes to
      the unsandboxed temp dir (`/private/var/folders/.../T/`), not the sandbox's `/tmp/claude-502`.
    - [ ] Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).

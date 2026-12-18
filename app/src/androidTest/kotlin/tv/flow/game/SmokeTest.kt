@@ -56,6 +56,8 @@ class SmokeTest {
 
             press(KeyEvent.KEYCODE_BACK)
             assertTrue("Back did not pause", waitFor(5_000) { view.game.state == GameState.PAUSE })
+            // Let the camera finish rising half a level, so the screenshot shows the pause plane.
+            SystemClock.sleep(800)
             screenshot("paused.png")
             press(KeyEvent.KEYCODE_BACK)
             assertTrue("Back did not resume", waitFor(5_000) { view.game.state == GameState.PLAY })
