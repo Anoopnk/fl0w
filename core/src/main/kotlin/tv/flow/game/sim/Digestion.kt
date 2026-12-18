@@ -101,12 +101,7 @@ private fun Game.evolveInTransit(o: Organism, plane: Plane) {
     var target = -1
     for (i in o.segments.indices) if (o.segments[i].stage < Tuning.MAX_STAGE) { target = i; break }
     if (target < 0) {
-        // Fully evolved: the food leaves unused.
-        val tail = o.segments[o.segments.size - 1]
-        val f = makeFood(FoodType.EVOLUTION, tail.x, tail.y, 0)
-        f.heading = rng.range(0f, TWO_PI)
-        plane.foodList.add(f)
-        endTransit(o)
+        releaseEvolution(o, plane)
         return
     }
     if (o.transitIndex < 0) o.transitIndex = 0
@@ -114,7 +109,21 @@ private fun Game.evolveInTransit(o: Organism, plane: Plane) {
         o.transitIndex++
         return
     }
-    if (o.evolve() && o.isPlayer) raise(GameEvent.Evolve(o.segments[target].x, o.segments[target].y))
+    if (!o.evolve()) {
+        // Every segment it could evolve is at its cap: nothing happened, so the food is not spent.
+        releaseEvolution(o, plane)
+        return
+    }
+    if (o.isPlayer) raise(GameEvent.Evolve(o.segments[target].x, o.segments[target].y))
     o.evolutionsInTransit--
     if (o.evolutionsInTransit > 0) o.transitIndex = 0 else endTransit(o)
+}
+
+/** A creature that is fully evolved lets evolution food go unused at its tail. */
+private fun Game.releaseEvolution(o: Organism, plane: Plane) {
+    val tail = o.segments[o.segments.size - 1]
+    val f = makeFood(FoodType.EVOLUTION, tail.x, tail.y, 0)
+    f.heading = rng.range(0f, TWO_PI)
+    plane.foodList.add(f)
+    endTransit(o)
 }

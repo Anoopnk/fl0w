@@ -265,6 +265,20 @@ Order of work; tick off here so that work can resume anywhere.
          expected and actual the wrong way round stopped them first), so expect a further round.
          CI run **50397397982** — result in `/tmp/claude-502/ci7.txt` (reports in
          `/tmp/claude-502/reports7/`).
+   - [x] **Smoke run 2 (50396835598) passed**, with the first real screenshots (1280×720, in
+         `/tmp/claude-502/smoke2-shots/`): the logo screen shows the wordmark, the fish below it
+         and its food just above; in play, blue water with light shafts, the three-segment
+         player with its health ring and cilia, the red edge arrow for the travel food.
+         Two things seen and **fixed by me** (commit `ebf0278`): the controls screen drew the
+         creature behind its text (`GameRenderer` now draws no world in `CONTROLS`); the
+         "paused" screenshot was taken before the camera finished rising (`SmokeTest` waits
+         0.8 s).
+   - [x] Run 7 (50397397982) failed for an outside reason: Maven Central answered **HTTP 429**
+         to a fresh runner. Both Gradle steps of `ci.yml` now try again, and only when a
+         dependency could not be downloaded (commit `ebf0278`).
+   - [x] CI run **50398247142** and **smoke run 3 (50398267145)** started 22:06Z on `ebf0278` —
+         results in `/tmp/claude-502/ci8.txt` (reports in `/tmp/claude-502/reports8/`) and
+         `/tmp/claude-502/smoke3.txt` (screenshots in `/tmp/claude-502/smoke3-shots/`).
    - How to read a run: `gh run view <id> --log-failed > <file>` with the sandbox off writes to
      the unsandboxed temp dir (`/private/var/folders/.../T/`), not the sandbox's `/tmp/claude-502`.
    - [ ] Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).
