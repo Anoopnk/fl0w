@@ -40,14 +40,15 @@ private fun Game.stepWorld(dt: Float, input: InputState, playerBites: Boolean) {
 /** The plane half a level or a level under the player's; null on the last level. */
 internal fun Game.planeBelow(): Plane? {
     var best: Plane? = null
-    for (p in allPlanes) {
+    for (i in allPlanes.indices) {
+        val p = allPlanes[i]
         if (p.depth > playerPlane.depth && (best == null || p.depth < best.depth)) best = p
     }
     return best
 }
 
 internal fun Game.levelPlane(level: Int): Plane {
-    for (p in allPlanes) if (p.levelIndex == level) return p
+    for (i in allPlanes.indices) if (allPlanes[i].levelIndex == level) return allPlanes[i]
     return playerPlane
 }
 
@@ -58,7 +59,8 @@ internal fun Game.levelPlane(level: Int): Plane {
 internal fun Game.refreshPlanes() {
     var changed = planesDirty
     planesDirty = false
-    for (p in allPlanes) {
+    for (i in allPlanes.indices) {
+        val p = allPlanes[i]
         val inside = p === playerPlane || abs(p.depth - cameraDepth) <= 1.0001f
         if (inside != p.inView) {
             p.inView = inside
@@ -68,7 +70,7 @@ internal fun Game.refreshPlanes() {
     val list = planeList
     if (changed) {
         list.clear()
-        for (p in allPlanes) if (p.inView) list.add(p)
+        for (i in allPlanes.indices) if (allPlanes[i].inView) list.add(allPlanes[i])
         for (i in 1 until list.size) {
             val p = list[i]
             var j = i - 1
@@ -158,7 +160,10 @@ internal fun Game.defeat() {
         lit = true
     }
     if (!lit) {
-        for (s in p.segments) if (s.hasCircle) { s.circleLit = true; break }
+        for (i in p.segments.indices) if (p.segments[i].hasCircle) {
+            p.segments[i].circleLit = true
+            break
+        }
     }
     if (p.kind == CreatureKind.PREDATOR && p.segments.size > Tuning.PREDATOR_MIN_SEGMENTS) p.removeLastSegment()
     p.invulnerable = Tuning.REVIVE_IMMUNITY

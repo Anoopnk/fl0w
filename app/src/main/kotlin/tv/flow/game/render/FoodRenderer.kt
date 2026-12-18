@@ -51,7 +51,7 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
             val angle = k * TAU / count + time * 0.2f
             paints.blit(canvas, bump, x + cos(angle) * r * 0.85f, y + sin(angle) * r * 0.85f, r * 0.9f, r * 0.9f, 0.95f)
         }
-        paints.blit(canvas, sprites.circle(FOOD_WHITE), x, y, r * 2.4f, r * 2.4f, 1f)
+        paints.blit(canvas, sprites.dot(FOOD_WHITE), x, y, r * 2.3f, r * 2.3f, 1f)
     }
 
     /** A gold triangle, outlined, turning slowly. */
@@ -92,7 +92,7 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
             val angle = k * TAU / 10f + time * 0.15f
             paints.blit(canvas, bump, x + cos(angle) * r * 0.78f, y + sin(angle) * r * 0.78f, r * 1.05f, r * 1.05f, 0.95f)
         }
-        paints.blit(canvas, sprites.circle(FOOD_WHITE), x, y, r * 2.1f, r * 2.1f, 1f)
+        paints.blit(canvas, sprites.dot(FOOD_WHITE), x, y, r * 2.0f, r * 2.0f, 1f)
         paints.blit(canvas, sprites.dot(0xFFE9A8), x, y, r * 0.7f, r * 0.7f, 0.8f)
     }
 
@@ -134,7 +134,7 @@ internal class FoodRenderer(private val sprites: Sprites, private val paints: Pa
         val glow = r * 5f
         paints.blit(canvas, sprites.aura(BALL_TINT), x, y, glow, glow, 0.5f)
         paints.normal()
-        paints.blit(canvas, sprites.circle(BALL_TINT), x, y, r * 2.6f, r * 2.6f, 1f)
+        paints.blit(canvas, sprites.dot(BALL_TINT), x, y, r * 2.7f, r * 2.7f, 1f)
         paints.blit(canvas, sprites.dot(FOOD_WHITE), x, y, r * 2.1f, r * 2.1f, 0.95f)
         paints.strokeColor(0.8f, FOOD_WHITE)
         paints.stroke.strokeWidth = r * 0.06f

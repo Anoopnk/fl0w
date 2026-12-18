@@ -109,12 +109,15 @@ private fun Game.onScreen(x: Float, y: Float): Boolean =
 
 /**
  * Keeps a level's basic food up to its count, drops food that drifted far away, and places
- * travel food that drifted out of reach again. Planes without a `LevelSpec` only get the last part.
+ * travel food again: the one that drifted out of reach, and the one that was eaten. A plane
+ * that is not populated from its `LevelSpec` only gets the first two parts.
  */
 internal fun Game.maintainPlane(plane: Plane, dt: Float) {
     val list = plane.foodList
     val spec = plane.spec
     var basic = 0
+    var hasRed = false
+    var hasBlue = false
     var i = 0
     while (i < list.size) {
         val f = list[i]
@@ -125,6 +128,7 @@ internal fun Game.maintainPlane(plane: Plane, dt: Float) {
                 list.removeAt(i)
                 spawnTravel(plane, f.type, Tuning.TRAVEL_RE_NEAR, Tuning.TRAVEL_RE_FAR)
             } else {
+                if (f.type == FoodType.RED) hasRed = true else hasBlue = true
                 i++
             }
         } else if (spec != null && dist(f.x, f.y, camera.x, camera.y) > Tuning.FOOD_FAR) {
@@ -134,7 +138,9 @@ internal fun Game.maintainPlane(plane: Plane, dt: Float) {
             i++
         }
     }
-    if (spec == null) return
+    if (!plane.populated || spec == null) return
+    if (!hasBlue && plane.levelIndex > 0) spawnTravel(plane, FoodType.BLUE)
+    if (!hasRed && plane.levelIndex < lastLevel) spawnTravel(plane, FoodType.RED)
     plane.spawnTimer -= dt
     if (plane.spawnTimer <= 0f) {
         plane.spawnTimer = Tuning.FOOD_RESPAWN

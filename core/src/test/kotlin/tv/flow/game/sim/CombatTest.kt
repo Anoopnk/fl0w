@@ -138,10 +138,30 @@ class CombatTest {
         plane.foodList.add(makeFood(FoodType.BASIC, 5f, 0f, 1))
         g.resolveBites(plane, true, false)
         assertEquals(1, plane.food.size)
+        assertEquals(1, c.dotsInTransit + c.head.dots)
         c.evolutionsInTransit = 0
         g.resolveBites(plane, true, false)
         assertEquals(0, plane.food.size)
-        assertEquals(1, c.evolutionsInTransit)
+        assertEquals(1, c.dotsInTransit + c.head.dots)
+        assertEquals(0, c.evolutionsInTransit)
+    }
+
+    @Test
+    fun theNearestTargetInFrontIsBitten() {
+        val g = arena()
+        val plane = g.playerPlane
+        plane.foodList.add(makeFood(FoodType.BASIC, 40f, 0f, 1))
+        val v = add(g, CreatureKind.SNAKE, Size.SMALL, 20f, 0f, -1.2f)
+        assertEquals(1, v.litCircles())
+        g.resolveBites(plane, true, true)
+        assertEquals("the farther food is left", 1, plane.food.size)
+        assertEquals("the nearer circle is taken", 0, v.litCircles())
+        // The eater is digesting its charge; once that is over the food is next.
+        g.player.dotsInTransit = 0
+        g.player.transitIndex = -1
+        g.resolveBites(plane, true, true)
+        assertEquals(0, plane.food.size)
+        assertEquals(0, v.litCircles())
     }
 
     @Test
@@ -301,6 +321,40 @@ class CombatTest {
         assertEquals(3, plane.food.size)
         assertEquals(1, g.drainEvents().count { it is GameEvent.Eat })
         assertNotNull(g.pendingFood)
+    }
+
+    @Test
+    fun basicFoodRelightsADimCircleAndAFlowerMakesTheEaterAngry() {
+        val g = arena()
+        val plane = g.playerPlane
+        val p = g.player
+        val mouth = p.mouthRadius
+        val cruise = p.cruiseSpeed()
+        p.head.circleLit = false
+        plane.foodList.add(makeFood(FoodType.BASIC, 20f, 0f, 1))
+        g.resolveBites(plane, true, true)
+        assertTrue(p.head.circleLit)
+        assertEquals(1, g.drainEvents().count { it is GameEvent.Eat })
+        assertEquals(Status.NORMAL, p.status)
+        plane.foodList.add(makeFood(FoodType.FLOWER, 20f, 0f, 0))
+        g.resolveBites(plane, true, true)
+        assertEquals(0, plane.food.size)
+        assertEquals(Status.ANGRY, p.status)
+        assertEquals(Tuning.FLOWER_TIME, p.statusTime, 0f)
+        assertEquals(mouth * Tuning.ANGRY_MOUTH, p.mouthRadius, 1e-4f)
+        assertEquals(cruise * Tuning.ANGRY_SPEED, p.cruiseSpeed(), 1e-3f)
+        val events = g.drainEvents()
+        assertEquals(1, events.count { it is GameEvent.Angry })
+        assertEquals(listOf(FoodType.FLOWER), events.filterIsInstance<GameEvent.Eat>().map { it.food })
+        // A computer creature that eats a flower turns angry too, without an event.
+        g.player.placeStraight(-3000f, 0f)
+        val c = add(g, CreatureKind.SNAKE, Size.TINY, 0f, 0f, 0f)
+        val cCruise = c.cruiseSpeed()
+        plane.foodList.add(makeFood(FoodType.FLOWER, 5f, 0f, 0))
+        g.resolveBites(plane, true, false)
+        assertEquals(Status.ANGRY, c.status)
+        assertEquals(cCruise * Tuning.ANGRY_SPEED, c.cruiseSpeed(), 1e-3f)
+        assertTrue(g.drainEvents().isEmpty())
     }
 
     @Test

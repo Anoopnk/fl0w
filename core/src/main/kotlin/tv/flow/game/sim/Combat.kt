@@ -145,7 +145,7 @@ internal fun Game.eatFood(o: Organism, f: Food, plane: Plane) {
         }
         FoodType.EVOLUTION -> swallowEvolution(o)
         FoodType.FLOWER -> makeAngry(o)
-        FoodType.CREDIT -> if (o.isPlayer) {
+        FoodType.CREDIT -> if (o.isPlayer && o.segments.size - 1 < Tuning.MAX_BODY_SEGMENTS) {
             o.addSegment()
             raise(GameEvent.Grow(o.head.x, o.head.y))
         }

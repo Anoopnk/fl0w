@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -39,8 +40,11 @@ private fun spriteAlpha(kind: Int, x: Int, y: Int, w: Int, h: Int): Float {
     val ny = ((y + 0.5f) / h) * 2f - 1f
     val t = min(1f, hypot(nx, ny))
     return when (kind) {
-        // a body circle: near-white core, gone at the edge
-        KIND_CIRCLE -> 0.85f * (1f - smooth((t - 0.3f) / 0.7f))
+        // a body circle: 0.76 in the core, a brighter rim at 0.82 of the radius so each segment stays visible
+        KIND_CIRCLE -> {
+            val u = (t - 0.82f) / 0.085f
+            min(1f, 0.76f * (1f - smooth((t - 0.25f) / 0.7f)) + 0.45f * exp(-u * u))
+        }
         KIND_SOFT ->
             if (t <= 0.6f) 0.25f + 0.30f * smooth(1f - t / 0.6f)
             else 0.25f * (1f - smooth((t - 0.6f) / 0.4f))
@@ -105,7 +109,7 @@ internal class Sprites {
     private val values = arrayOfNulls<Bitmap>(CAPACITY)
     private var count = 0
 
-    /** A body circle: alpha 0.85 in the core, falling to 0 at the edge. */
+    /** A body circle: alpha 0.76 in the core with a brighter rim at 0.82 of the radius, so each segment stays visible. */
     fun circle(color: Int): Bitmap = get(KIND_CIRCLE, color)
 
     /** A faint soft circle: alpha 0.55 in the centre, 0.25 at 60 % of the radius. Plankton. */

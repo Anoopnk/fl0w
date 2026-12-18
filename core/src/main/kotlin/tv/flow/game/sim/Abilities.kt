@@ -73,7 +73,7 @@ internal fun Game.startAbility(o: Organism, plane: Plane): Boolean {
             o.abilityTime = Tuning.RUSH_TIME
             o.status = Status.ANGRY
             o.statusTime = Tuning.RUSH_TIME
-            // The rush costs a tail segment when there is one to spare; it regrows after 8 s.
+            // The rush costs one tail segment; it grows back after 8 s.
             if (o.segments.size > 1 + Tuning.START_BODY_SEGMENTS) {
                 if (o.regrowOwed == 0) o.regrowTimer = Tuning.REGROW_TIME
                 o.regrowOwed++

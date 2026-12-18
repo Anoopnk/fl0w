@@ -214,7 +214,9 @@ internal class CreatureRenderer(val sprites: Sprites, val paints: Paints) {
             )
             paints.normal()
         }
-        if (segment.stage >= 4) paints.blit(canvas, sprites.dot(WHITE), x, y, r * 1.2f, r * 1.2f, 0.4f * a)
+        // a small brighter nucleus marks each segment; bigger from stage 4
+        val nucleus = r * (if (segment.stage >= 4) 1.2f else 0.8f)
+        paints.blit(canvas, sprites.dot(WHITE), x, y, nucleus, nucleus, (if (segment.stage >= 4) 0.5f else 0.45f) * a)
         val dots = min(segment.dots, 5)
         if (dots > 0) {
             paints.fillColor(0.85f * a, 0xFFFFFF)
@@ -231,7 +233,7 @@ internal class CreatureRenderer(val sprites: Sprites, val paints: Paints) {
         val deco = o.decorations
         // the light behind the body
         paints.additive()
-        for (i in n - 1 downTo 0) halo(canvas, px[i], py[i], pr[i], 0.12f * alpha)
+        for (i in n - 1 downTo 0) halo(canvas, px[i], py[i], pr[i], 0.16f * alpha)
         paints.normal()
         if (Decoration.CILIA in deco && cilia) drawCilia(canvas)
         underBody(canvas)

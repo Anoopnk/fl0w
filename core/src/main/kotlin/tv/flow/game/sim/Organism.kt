@@ -63,19 +63,27 @@ class Organism(val id: Int, val kind: CreatureKind, val isPlayer: Boolean) {
 
     fun litCircles(): Int {
         var n = 0
-        for (s in segments) if (s.hasCircle && s.circleLit) n++
+        for (i in segments.indices) {
+            val s = segments[i]
+            if (s.hasCircle && s.circleLit) n++
+        }
         return n
     }
 
     fun dimCircles(): Int {
         var n = 0
-        for (s in segments) if (s.hasCircle && !s.circleLit) n++
+        for (i in segments.indices) {
+            val s = segments[i]
+            if (s.hasCircle && !s.circleLit) n++
+        }
         return n
     }
 
     fun circles(): Int {
         var n = 0
-        for (s in segments) if (s.hasCircle) n++
+        for (i in segments.indices) {
+            if (segments[i].hasCircle) n++
+        }
         return n
     }
 
@@ -101,7 +109,7 @@ class Organism(val id: Int, val kind: CreatureKind, val isPlayer: Boolean) {
         return when (kind) {
             CreatureKind.SNAKE, CreatureKind.CREDIT_SNAKE -> true
             CreatureKind.JELLYFISH, CreatureKind.PREDATOR -> abilityTime <= 0f
-            CreatureKind.MANTA -> abilityTime <= 0f
+            CreatureKind.MANTA -> abilityTime <= 0f && segments.size > 1 + Tuning.START_BODY_SEGMENTS
             CreatureKind.ELECTRIC_EEL -> charges > 0 && !cloaked
             else -> false
         }
@@ -227,7 +235,8 @@ class Organism(val id: Int, val kind: CreatureKind, val isPlayer: Boolean) {
 
     /** Re-lights the first dim circle from the head. */
     internal fun relightOne(): Boolean {
-        for (s in segments) {
+        for (i in segments.indices) {
+            val s = segments[i]
             if (s.hasCircle && !s.circleLit) {
                 s.circleLit = true
                 return true

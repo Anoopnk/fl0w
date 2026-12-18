@@ -403,6 +403,117 @@ class GameFlowTest {
     }
 
     @Test
+    fun aDefeatedPredatorLosesItsLastSegmentAndKeepsItsSize() {
+        val g = Game(4L)
+        g.toPool()
+        g.hatch(CreatureKind.PREDATOR, 0f, Tuning.POOL_PLAYER_Y)
+        g.toPlay()
+        val p = g.player
+        assertEquals(CreatureKind.PREDATOR, p.kind)
+        assertEquals(GameState.PLAY, g.state)
+        p.addSegment()
+        p.addSegment()
+        val radius = p.headRadius
+        for (seg in p.segments) if (seg.hasCircle) seg.circleLit = false
+        g.update(DT, idle)
+        assertEquals(GameState.HURT, g.state)
+        assertEquals(4, p.segments.size)
+        assertEquals(radius, p.headRadius, 0f)
+        assertEquals(1, p.litCircles())
+        g.step(100)
+        assertEquals(GameState.PLAY, g.state)
+        // Four segments or fewer are kept.
+        for (seg in p.segments) if (seg.hasCircle) seg.circleLit = false
+        g.update(DT, idle)
+        assertEquals(GameState.HURT, g.state)
+        assertEquals(4, p.segments.size)
+        assertEquals(radius, p.headRadius, 0f)
+        assertEquals(1, p.litCircles())
+    }
+
+    @Test
+    fun thePlayerIsImmuneUntilTwoSecondsAfterArriving() {
+        val g = playing()
+        val p = g.player
+        assertEquals(Tuning.ARRIVE_IMMUNITY, p.invulnerable, 0f)
+        // A creature with the player's circle in its mouth: nothing happens while the player is immune.
+        g.playerPlane.creatureList.add(computerCreature(900, CreatureKind.SNAKE, Size.NORMAL, false, false, p.head.x + 12f, p.head.y, PI_F))
+        g.update(DT, idle)
+        assertEquals(1, p.litCircles())
+        assertEquals(0, g.drainEvents().of<GameEvent.CircleLost>().size)
+        g.playerPlane.creatureList.clear()
+        g.step(60)
+        assertEquals(Tuning.ARRIVE_IMMUNITY - 61 * DT, p.invulnerable, 1e-3f)
+        g.step(70)
+        assertEquals(0f, p.invulnerable, 0f)
+        // Two seconds after arriving the player can be bitten again.
+        g.playerPlane.creatureList.add(computerCreature(901, CreatureKind.SNAKE, Size.NORMAL, false, false, p.head.x + 12f, p.head.y, PI_F))
+        g.update(DT, idle)
+        val events = g.drainEvents()
+        assertEquals(1, events.of<GameEvent.CircleLost>().size)
+        assertEquals(1, events.of<GameEvent.PlayerDefeated>().size)
+        assertEquals(GameState.HURT, g.state)
+        assertEquals(1, p.litCircles())
+        assertTrue(p.invulnerable > 2.9f)
+    }
+
+    @Test
+    fun thePlayerSPlaneAndTheOneBelowItAreSimulatedAndThePausePlaneKeepsItsLevelAlive() {
+        val g = playing()
+        val below = g.levelPlane(1)
+        val further = g.levelPlane(2)
+        assertTrue(below.populated)
+        below.creatureList.clear()
+        val swimmer = computerCreature(700, CreatureKind.SNAKE, Size.TINY, false, false, 0f, 0f, 0f)
+        below.creatureList.add(swimmer)
+        val food = makeFood(FoodType.BASIC, 80f, 0f, 1)
+        below.foodList.add(food)
+        val still = computerCreature(701, CreatureKind.SNAKE, Size.TINY, false, false, 50f, 50f, 0f)
+        further.creatureList.add(still)
+        val sx = still.head.x
+        val sy = still.head.y
+        // Playing level 0: level 1, below, is simulated; level 2 is not.
+        assertTrue(g.planes.contains(below))
+        assertFalse(g.planes.contains(further))
+        var n = 0
+        while (below.food.any { it === food } && n < 240) {
+            g.step(1)
+            n++
+        }
+        assertTrue("the creature below ate after $n steps", n in 10 until 240)
+        assertEquals(1, swimmer.head.dots)
+        assertEquals(sx, still.head.x, 0f)
+        assertEquals(sy, still.head.y, 0f)
+        // Paused half a level above level 0: that level still lives, level 1 is frozen.
+        val level = g.levelPlane(0)
+        level.creatureList.clear()
+        val keeper = computerCreature(702, CreatureKind.SNAKE, Size.TINY, false, false, 0f, 0f, 0f)
+        level.creatureList.add(keeper)
+        val levelFood = makeFood(FoodType.BASIC, 80f, 0f, 1)
+        level.foodList.add(levelFood)
+        press(g) { pressBack = true }
+        assertEquals(GameState.PAUSE, g.state)
+        assertTrue(g.planes.contains(level))
+        val wx = swimmer.head.x
+        g.step(1)
+        assertFalse("level 1 is out of sight from the pause plane", g.planes.contains(below))
+        n = 0
+        while (level.food.any { it === levelFood } && n < 240) {
+            g.step(1)
+            n++
+        }
+        assertTrue("the creature on the level ate after $n steps", n in 10 until 240)
+        assertEquals(1, keeper.head.dots)
+        assertEquals(wx, swimmer.head.x, 0f)
+        assertEquals(sx, still.head.x, 0f)
+        assertEquals(1, g.player.litCircles())
+        press(g) { pressBack = true }
+        g.step(80)
+        assertEquals(GameState.PLAY, g.state)
+        assertEquals(sx, still.head.x, 0f)
+    }
+
+    @Test
     fun pauseRetiresAPlayingCreatureAndDoesNothingElsewhere() {
         val g = playing()
         g.pause()
@@ -432,15 +543,20 @@ class GameFlowTest {
         input.pressLeft = true
         input.pressRight = true
         input.pressDown = true
-        g.update(DT, input)
+        assertEquals(GameState.LOGO, g.state)
+        assertEquals(0f, g.stateTime, 0f)
         assertFalse(input.pressOk || input.pressUp || input.pressBack || input.pressLeft || input.pressRight || input.pressDown)
-        assertEquals(DT, g.stateTime, 1e-6f)
+        g.update(DT, input)
         g.update(DT, input)
         assertEquals(2 * DT, g.stateTime, 1e-6f)
-        val h = playing()
+        val h = Game(1L)
         h.update(DT, idle)
         h.update(DT, idle)
+        assertEquals(GameState.CONTROLS, h.state)
         assertEquals(2 * DT, h.stateTime, 1e-6f)
-        assertNotSame(h.playerPlane, h.planes[0])
+        val k = playing()
+        assertNotSame(k.playerPlane, k.planes[0])
+        k.update(DT, idle)
+        assertEquals(DT, k.stateTime, 1e-6f)
     }
 }

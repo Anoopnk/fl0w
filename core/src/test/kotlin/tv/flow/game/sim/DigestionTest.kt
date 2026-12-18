@@ -27,7 +27,7 @@ class DigestionTest {
         assertEquals(listOf(1, 0, 0), dots(p))
         assertEquals(0, p.dotsInTransit)
         assertEquals(-1, p.transitIndex)
-        assertEquals(0f, p.digestationTimer, 0f)
+        assertEquals(0f, p.digestionTimer, 0f)
         tick(g, 60)
         assertEquals(listOf(1, 0, 0), dots(p))
         assertEquals(3, p.segments.size)
@@ -41,19 +41,19 @@ class DigestionTest {
         val p = g.player
         growBody(p, 6)
         g.swallow(p, g.playerPlane, 5)
-        assertEquals(listOf(1, 0, 0, 0, 0), dots(p))
+        assertEquals(listOf(1, 0, 0, 0, 0, 0), dots(p))
         assertEquals(4, p.dotsInTransit)
         assertEquals(0, p.transitIndex)
         assertTrue(p.digesting())
         tick(g, 12)
-        assertEquals(listOf(1, 0, 0, 0, 0), dots(p))
+        assertEquals(listOf(1, 0, 0, 0, 0, 0), dots(p))
         tick(g, 8)
-        assertEquals(listOf(1, 1, 0, 0, 0), dots(p))
+        assertEquals(listOf(1, 1, 0, 0, 0, 0), dots(p))
         assertEquals(1, p.transitIndex)
         tick(g, 15)
-        assertEquals(listOf(1, 1, 1, 0, 0), dots(p))
+        assertEquals(listOf(1, 1, 1, 0, 0, 0), dots(p))
         tick(g, 30)
-        assertEquals(listOf(1, 1, 1, 1, 1), dots(p))
+        assertEquals(listOf(1, 1, 1, 1, 1, 0), dots(p))
         assertEquals(0, p.dotsInTransit)
         assertEquals(-1, p.transitIndex)
         assertFalse(p.digesting())
@@ -115,11 +115,11 @@ class DigestionTest {
         p.status = Status.ANGRY
         g.swallow(p, g.playerPlane, 5)
         tick(g, 10)
-        assertEquals(listOf(1, 1, 0, 0, 0), dots(p))
+        assertEquals(listOf(1, 1, 0, 0, 0, 0), dots(p))
         p.status = Status.NORMAL
         p.boostHeld = true
         tick(g, 8)
-        assertEquals(listOf(1, 1, 1, 0, 0), dots(p))
+        assertEquals(listOf(1, 1, 1, 0, 0, 0), dots(p))
     }
 
     @Test
@@ -156,6 +156,7 @@ class DigestionTest {
     fun evolutionFoodGivesACircleThenStagesAndStopsAtTheCap() {
         val g = arena()
         val p = g.player
+        growBody(p, 10)
         assertEquals(1, feed(g))
         assertEquals(2, p.head.stage)
         feed(g)

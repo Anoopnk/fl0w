@@ -164,7 +164,7 @@ class LevelsTest {
         assertEquals(16, planes.size)
         assertEquals(Campaigns.waterTop(CreatureKind.PREDATOR), planes[0].waterTop)
         assertEquals(Campaigns.waterBottom(CreatureKind.PREDATOR), planes[15].waterTop)
-        assertEquals(mixColor(planes[0].waterTop, planes[15].waterTop, 0.5f), planes[8].waterTop)
+        assertEquals(mixColor(planes[0].waterTop, planes[15].waterTop, 8f / 15f), planes[8].waterTop)
         for (p in planes) assertEquals(darken(p.waterTop, 0.8f), p.waterBottom)
         val credits = campaignPlanes(CreatureKind.CREDIT_SNAKE)
         assertEquals(7, credits.size)

@@ -79,11 +79,14 @@ class DeterminismTest {
         b.changeLevel(2)
         assertSameWorld(a, b)
         assertEquals(a.drainEvents(), b.drainEvents())
-        val input = InputState()
         for (i in 0 until 600) {
-            script(i, input)
-            a.update(DT, input)
-            b.update(DT, input)
+            // Every game reads its own input: a step consumes the presses.
+            val inputA = InputState()
+            val inputB = InputState()
+            script(i, inputA)
+            script(i, inputB)
+            a.update(DT, inputA)
+            b.update(DT, inputB)
             assertEquals(a.drainEvents(), b.drainEvents())
         }
         assertSameWorld(a, b)
@@ -96,16 +99,21 @@ class DeterminismTest {
         val a = Game(1234L)
         val b = Game(1234L)
         val c = Game(1235L)
-        val input = InputState()
         for (i in 0 until 600) {
-            script(i, input)
-            a.update(DT, input)
-            b.update(DT, input)
-            c.update(DT, input)
+            // Every game reads its own input: a step consumes the presses.
+            val inputA = InputState()
+            val inputB = InputState()
+            val inputC = InputState()
+            script(i, inputA)
+            script(i, inputB)
+            script(i, inputC)
+            a.update(DT, inputA)
+            b.update(DT, inputB)
+            c.update(DT, inputC)
         }
         assertSameWorld(a, b)
         assertEquals(a.drainEvents(), b.drainEvents())
-        // Left alone on the logo screen the creature waits for its food in all three games.
+        // Steered in a slow circle on the logo screen for ten seconds, the fish never reaches its food.
         assertEquals(GameState.LOGO, a.state)
         assertEquals(a.player.head.x, c.player.head.x, 0f)
         assertTrue(a.playerPlane.food[0].x != c.playerPlane.food[0].x || a.playerPlane.food[0].y != c.playerPlane.food[0].y)
@@ -123,11 +131,14 @@ class DeterminismTest {
             g.changeLevel(4)
             g.step(80)
         }
-        val input = InputState()
         for (i in 0 until 600) {
-            script(i, input)
-            a.update(DT, input)
-            b.update(DT, input)
+            // Every game reads its own input: a step consumes the presses.
+            val inputA = InputState()
+            val inputB = InputState()
+            script(i, inputA)
+            script(i, inputB)
+            a.update(DT, inputA)
+            b.update(DT, inputB)
             assertEquals(a.drainEvents(), b.drainEvents())
         }
         assertSameWorld(a, b)

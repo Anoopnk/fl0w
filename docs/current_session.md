@@ -210,6 +210,30 @@ Order of work; tick off here so that work can resume anywhere.
          - app: `AndroidManifest.xml` `hdr` is not a `configChanges` value at SDK 35 → sent to
            `app-shell`, with a request to pre-read its Kotlin before the first app compile.
          - The app module's Kotlin has not compiled yet (the build stopped before it).
+   - [x] Commit `7c4fe1e` "Fix the first build and review findings" pushed 2026-12-18T21:39Z:
+         part A of the simulation's compile fixes (`SaveData.kt`, `spawnTravel` defaults,
+         `Food.kt`, `Organism.kt`), `Bed.kt`'s `pow`, all shell fixes, the renderer's art
+         changes. CI run **50393963013** started — result in `/tmp/claude-502/ci2.txt`.
+   - [x] Run 2 (50393963013) **failed with two errors**: `core` main compiles (synth included);
+         the test `DigestionTest.kt:30` has a typo (`digestationTimer`) → sent to `core-sim`;
+         `ic_launcher_foreground.xml` used `android:type="radialGradient"` where AAPT wants
+         `radial` (five places) → **fixed by me** (commit `592b75c`), since it is one word.
+         Decision: compiler-named one-liners in a sleeping helper's files are applied by me
+         directly — waking a helper with a long transcript costs far more quota.
+   - [x] CI run **50394419545** started 21:42Z on `592b75c` — result in `/tmp/claude-502/ci3.txt`.
+   - [x] Run 3 (50394419545) **failed**: the test typo still open; the app's Kotlin reached
+         the compiler for the first time — six errors, all in `render/Background.kt` (`TAU`
+         and `RAD_TO_DEG` redeclared although `CreatureRenderer.kt` declares them
+         package-wide; `min` not imported; the rest cascaded) → **fixed by me**, commit
+         `65ea5b2`.
+   - [x] CI run **50394979615** started 21:46Z on `65ea5b2` — result in `/tmp/claude-502/ci4.txt`
+         (full log `/tmp/claude-502/ci4-full.log`).
+   - [x] Run 4 (50394979615): **Android job green** — the app's Kotlin compiles, its unit
+         tests pass, `assembleDebug` builds: **the first APK exists** as the `app-debug`
+         artifact of this run. Engine job red only on the test typo `digestationTimer`
+         (`DigestionTest.kt:30`), so none of `core`'s tests has run yet.
+   - [x] **TV smoke run 50395350253** started by hand 21:48Z on `65ea5b2` — result in
+         `/tmp/claude-502/smoke1.txt`, full log `/tmp/claude-502/smoke1-full.log`.
    - How to read a run: `gh run view <id> --log-failed > <file>` with the sandbox off writes to
      the unsandboxed temp dir (`/private/var/folders/.../T/`), not the sandbox's `/tmp/claude-502`.
    - [ ] Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).

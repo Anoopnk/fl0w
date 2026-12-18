@@ -60,7 +60,8 @@ private fun Game.playerBiteable(): Boolean {
 private fun aimAtNearestLitSegment(c: Organism, victim: Organism): Boolean {
     var best: Segment? = null
     var best2 = Float.MAX_VALUE
-    for (s in victim.segments) {
+    for (i in victim.segments.indices) {
+        val s = victim.segments[i]
         if (!s.hasCircle || !s.circleLit) continue
         val dx = s.x - c.head.x
         val dy = s.y - c.head.y

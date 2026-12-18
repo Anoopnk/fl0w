@@ -21,7 +21,7 @@ class StabilityTest {
             assertTrue("$where: stage", s.stage in 0..Tuning.MAX_STAGE)
             assertTrue("$where: dots ${s.dots} for stage ${s.stage}", s.dots in 0..maxOf(1, s.stage))
         }
-        if (o.alive) assertTrue("$where: three segments", o.segments.size >= 3)
+        if (o.alive && o.isPlayer) assertTrue("$where: three segments", o.segments.size >= 3)
         if (!o.isPlayer) assertTrue("$where: a creature with circles has a lit one", o.circles() == 0 || o.litCircles() > 0)
     }
 

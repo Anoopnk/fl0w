@@ -235,8 +235,8 @@ internal object CreatureParts {
             canvas.drawPath(path, r.paints.stroke)
         }
         r.paints.additive()
-        r.halo(canvas, r.px[0], r.py[0], radius, 0.12f * r.alpha)
-        if (r.n > 1) r.halo(canvas, r.px[1], r.py[1], r.pr[1], 0.12f * r.alpha)
+        r.halo(canvas, r.px[0], r.py[0], radius, 0.16f * r.alpha)
+        if (r.n > 1) r.halo(canvas, r.px[1], r.py[1], r.pr[1], 0.16f * r.alpha)
         r.paints.normal()
         if (r.n > 1) r.bodyCircle(canvas, r.px[1], r.py[1], r.pr[1])
         r.bodyCircle(canvas, r.px[0], r.py[0], radius)

@@ -72,8 +72,11 @@ internal object Bestiary {
     fun circlesOf(size: Size): Int = CIRCLES[size.ordinal]
 
     /** Most health circles a kind can have. */
-    fun circleCap(kind: CreatureKind): Int =
-        if (kind == CreatureKind.MANTA) Tuning.MANTA_CIRCLE_CAP else Tuning.CIRCLE_CAP
+    fun circleCap(kind: CreatureKind): Int = when (kind) {
+        CreatureKind.MANTA -> Tuning.MANTA_CIRCLE_CAP
+        CreatureKind.CREDIT_SNAKE -> 0
+        else -> Tuning.CIRCLE_CAP
+    }
 
     /** The two kinds that swim faster while the ability button is held. */
     fun isBooster(kind: CreatureKind): Boolean =

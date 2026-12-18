@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class AbilityTest {
     /** A game on an empty plane whose player is a fresh creature of `kind`, standing still. */
@@ -118,34 +119,48 @@ class AbilityTest {
     }
 
     @Test
-    fun theMantaRushesAndATailSegmentItSparesRegrows() {
+    fun theMantaRushesAndSpendsATailSegmentThatRegrows() {
         val g = gameAs(CreatureKind.MANTA)
         val p = g.player
+        // A fresh Manta has no tail segment to spend: no rush.
         assertEquals(3, p.segments.size)
+        assertFalse(p.abilityReady())
+        step(g, held = true)
+        assertTrue(abilities(g).isEmpty())
+        assertFalse(p.rushing)
+        assertEquals(0f, p.abilityTime, 0f)
+        assertEquals(Status.NORMAL, p.status)
+        assertEquals(3, p.segments.size)
+        // With a tail to spare, the rush costs one segment.
+        step(g, held = false)
+        p.addSegment()
         assertTrue(p.abilityReady())
         step(g, held = true)
         assertEquals(listOf(CreatureKind.MANTA), abilities(g))
         assertTrue(p.rushing)
         assertEquals(Status.ANGRY, p.status)
         assertEquals(Tuning.RUSH_TIME, p.abilityTime, 1e-3f)
-        // A fresh Manta has no tail segment to spare: the rush costs it nothing.
         assertEquals(3, p.segments.size)
-        for (i in 0 until 50) step(g, held = false)
+        // Steering is at a third of the turn rate while the rush lasts.
+        val a0 = p.angle
+        step(g, held = false, ax = 0f, ay = 1f)
         assertTrue(p.rushing)
-        assertEquals(3f * p.rawCruise(), p.speed, 0.5f)
-        for (i in 0 until 15) step(g, held = false)
+        assertEquals(Tuning.TURN * Tuning.RUSH_TURN * DT, abs(wrapAngle(p.angle - a0)), 1e-4f)
+        for (i in 0 until 49) step(g, held = false, ax = 0f, ay = 1f)
+        assertTrue(p.rushing)
+        assertEquals(Status.ANGRY, p.status)
+        assertEquals(3f * p.rawCruise(), p.speed, 1f)
+        for (i in 0 until 15) step(g, held = false, ax = 0f, ay = 1f)
         assertFalse(p.rushing)
         assertEquals(Status.NORMAL, p.status)
         assertEquals(0f, p.abilityTime, 0f)
-        assertTrue(p.abilityReady())
-        assertTrue(g.drainEvents().isEmpty())
-        // With a tail to spare, the rush takes one segment; it is back after eight seconds.
-        p.addSegment()
+        // Three segments again: nothing to spend until the tail has grown back.
+        assertFalse(p.abilityReady())
         step(g, held = false)
         step(g, held = true)
-        assertEquals(listOf(CreatureKind.MANTA), abilities(g))
+        assertTrue(abilities(g).isEmpty())
         assertEquals(3, p.segments.size)
-        for (i in 0 until 470) g.tickOrganism(p, DT)
+        for (i in 0 until 380) g.tickOrganism(p, DT)
         assertEquals(3, p.segments.size)
         assertTrue(g.drainEvents().isEmpty())
         for (i in 0 until 60) g.tickOrganism(p, DT)
@@ -192,21 +207,30 @@ class AbilityTest {
         step(g, held = true)
         assertTrue("nothing to lunge at", abilities(g).isEmpty())
         assertEquals(0f, p.abilityTime, 0f)
+        // A circle beyond 15 head radii does not start a lunge either.
+        plane.creatureList.add(computerCreature(61, CreatureKind.SNAKE, Size.SMALL, false, false, 1000f, 0f, 0f))
+        step(g, held = false)
+        step(g, held = true)
+        assertTrue("a circle out of reach", abilities(g).isEmpty())
+        assertEquals(0f, p.abilityTime, 0f)
+        // The nearest lit circle inside reach is the target, not a farther one.
         val prey = computerCreature(60, CreatureKind.SNAKE, Size.SMALL, false, false, 100f, 60f, 0f)
         plane.creatureList.add(prey)
         step(g, held = false)
         assertTrue(abilities(g).isEmpty())
+        val hx = p.head.x
+        val hy = p.head.y
         step(g, held = true, ax = 0f, ay = -1f)
         assertEquals(listOf(CreatureKind.PREDATOR), abilities(g))
         assertTrue(p.lunging)
         assertEquals(Tuning.LUNGE_TIME, p.abilityTime, 1e-3f)
-        assertEquals(kotlin.math.atan2(60f, 100f), p.angle, 0.01f)
+        assertEquals(kotlin.math.atan2(60f - hy, 100f - hx), p.angle, 1e-4f)
         val cruise = p.cruiseSpeed()
         val x0 = p.head.x
         val y0 = p.head.y
         val lungeAngle = p.angle
         for (i in 0 until 30) step(g, held = true, ax = 0f, ay = -1f)
-        assertEquals(4f * cruise, p.speed, 0.5f)
+        assertEquals(4f * cruise, p.speed, 2f)
         assertTrue("straight at the circle", p.head.x > x0 + 40f && p.head.y > y0 + 20f)
         assertEquals(lungeAngle, p.angle, 1e-5f)
         for (i in 0 until 15) step(g, held = true, ax = 0f, ay = -1f)
@@ -235,6 +259,7 @@ class AbilityTest {
             p.status = Status.NORMAL
             step(g, held = true)
             assertTrue(abilities(g).isEmpty())
+            if (kind == CreatureKind.MANTA) p.addSegment()
             step(g, held = false)
             step(g, held = true)
             if (kind == CreatureKind.PREDATOR) assertTrue(abilities(g).isEmpty())

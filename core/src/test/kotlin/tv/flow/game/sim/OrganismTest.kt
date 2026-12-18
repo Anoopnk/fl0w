@@ -22,7 +22,7 @@ class OrganismTest {
             assertEquals(0, p.segments[1].stage)
             assertEquals(0, p.segments[2].stage)
             assertEquals(100f, p.head.y, 0f)
-            assertTrue(p.head.y > p.segments[1].y && p.segments[1].y > p.segments[2].y)
+            assertTrue("body behind a head facing up", p.head.y < p.segments[1].y && p.segments[1].y < p.segments[2].y)
             if (kind == CreatureKind.CREDIT_SNAKE) {
                 assertEquals(0, p.circles())
             } else {
@@ -46,19 +46,25 @@ class OrganismTest {
     @Test
     fun linksKeepTheirLengthAndBendLimitWhileSteering() {
         val kinds = listOf(CreatureKind.SNAKE, CreatureKind.JELLYFISH, CreatureKind.MANTA, CreatureKind.PREDATOR)
+        val sizes = listOf(Size.LARGE, Size.VERY_BIG, Size.EXTRA_LARGE, Size.NORMAL)
         for (k in kinds.indices) {
-            val o = computerCreature(k + 2, kinds[k], Size.values()[k * 2 + 4], false, false, 0f, 0f, 0f)
+            val o = computerCreature(k + 2, kinds[k], sizes[k], false, false, 0f, 0f, 0f)
             for (step in 0 until 120) {
                 val a = step * 0.35f
                 o.move(DT, cos(a), sin(a), 1f)
                 checkBody(o)
             }
-            // Standing still turns the head but leaves the body where it is.
-            o.speed = 0f
-            val before = o.segments[o.segments.size - 1].y
-            o.move(DT, -1f, 0f, 1f)
+            // Without an aim the creature comes to rest and nothing moves any more.
+            for (step in 0 until 240) o.move(DT, 0f, 0f, 1f)
+            assertEquals(0f, o.speed, 1e-3f)
             checkBody(o)
-            assertEquals(before, o.segments[o.segments.size - 1].y, 5e-3f)
+            for (i in o.segments.indices) {
+                val x = o.segments[i].x
+                val y = o.segments[i].y
+                o.move(DT, 0f, 0f, 1f)
+                assertEquals(x, o.segments[i].x, 0f)
+                assertEquals(y, o.segments[i].y, 0f)
+            }
         }
     }
 
@@ -103,11 +109,13 @@ class OrganismTest {
     @Test
     fun aCreatureSwimsAtCruiseSpeedTimesTheAimLength() {
         val o = snake()
+        val x0 = o.head.x
+        val y0 = o.head.y
         o.move(DT, 1f, 0f, 1f)
         val oneStep = o.cruiseSpeed() * (1f - kotlin.math.exp(-Tuning.SPEED_EASE * DT))
         assertEquals(oneStep, o.speed, 1e-3f)
-        val x0 = o.head.x
-        assertTrue(o.head.x > x0)
+        assertEquals(x0 + oneStep * DT, o.head.x, 1e-4f)
+        assertEquals(y0, o.head.y, 0f)
         for (i in 0 until 240) o.move(DT, 1f, 0f, 1f)
         assertEquals(o.cruiseSpeed(), o.speed, 0.5f)
         assertTrue(o.head.x > 400f)
@@ -116,9 +124,20 @@ class OrganismTest {
         assertEquals(0.5f * o.cruiseSpeed(), o.speed, 0.3f)
         for (i in 0 until 120) o.move(DT, 0f, 0f, 1f)
         assertEquals(0f, o.speed, 1e-3f)
-        val x = o.head.x
-        o.move(DT, 0f, 0f, 1f)
-        assertEquals(x, o.head.x, 1e-3f)
+    }
+
+    @Test
+    fun aStunnedCreatureTurnsSlowlyAndSwimsSluggishly() {
+        val o = snake()
+        val cruise = o.cruiseSpeed()
+        o.status = Status.STUNNED
+        assertEquals(cruise * Tuning.STUN_SPEED, o.cruiseSpeed(), 1e-3f)
+        val before = o.angle
+        o.move(DT, -1f, 0f, 1f)
+        assertEquals(Tuning.TURN * Tuning.STUN_TURN * DT, abs(wrapAngle(o.angle - before)), 1e-4f)
+        val sluggish = cruise * Tuning.STUN_SPEED
+        assertEquals(sluggish * (1f - kotlin.math.exp(-Tuning.SPEED_EASE * DT)), o.speed, 1e-3f)
+        assertFalse(o.abilityReady())
     }
 
     @Test

@@ -15,7 +15,6 @@ internal fun Game.enterLogo() {
     plane.foodList.add(makeFood(FoodType.BASIC, 0f, Tuning.LOGO_FOOD_Y, 3))
     allPlanes.clear()
     allPlanes.add(plane)
-    setCampaign(CreatureKind.SNAKE)
     setPlayer(freshPlayer(nextId++, CreatureKind.SNAKE, 0f, Tuning.LOGO_PLAYER_Y, -HALF_PI), plane)
     setDepth(-1)
     jumpCameraTo(-1f)

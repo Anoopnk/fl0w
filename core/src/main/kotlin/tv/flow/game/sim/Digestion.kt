@@ -62,20 +62,23 @@ private fun Game.deposit(o: Organism, plane: Plane) {
 
 /** Every segment holds as many dots as its stage allows. */
 internal fun allFull(o: Organism): Boolean {
-    for (s in o.segments) if (s.dots < max(1, s.stage)) return false
+    for (i in o.segments.indices) {
+        val s = o.segments[i]
+        if (s.dots < max(1, s.stage)) return false
+    }
     return true
 }
 
 /** The body is full: empty it and add a segment, or evolve the least-evolved segment at the limit. */
 private fun Game.grow(o: Organism) {
-    for (s in o.segments) s.dots = 0
+    for (i in o.segments.indices) o.segments[i].dots = 0
     if (o.segments.size - 1 < Tuning.MAX_BODY_SEGMENTS) {
         o.addSegment()
         if (o.isPlayer) raise(GameEvent.Grow(o.head.x, o.head.y))
     } else {
         var best = 0
         for (i in o.segments.indices) if (o.segments[i].stage < o.segments[best].stage) best = i
-        if (o.upgrade(best) && o.isPlayer) raise(GameEvent.Evolve(o.head.x, o.head.y))
+        if ((o.upgrade(best) || o.evolve()) && o.isPlayer) raise(GameEvent.Evolve(o.head.x, o.head.y))
     }
 }
 
