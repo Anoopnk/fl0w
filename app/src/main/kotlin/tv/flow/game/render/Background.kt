@@ -10,11 +10,10 @@ import android.graphics.Shader
 import tv.flow.game.sim.Campaigns
 import tv.flow.game.sim.Plane
 import kotlin.math.abs
+import kotlin.math.min
 import kotlin.math.sin
 
 private const val DEG = 0.017453293f
-private const val RAD_TO_DEG = 57.29578f
-private const val TAU = 6.2831855f
 
 /** Dots of each plankton layer, back to front. */
 private val LAYER_COUNT = intArrayOf(40, 28, 16, 10)
