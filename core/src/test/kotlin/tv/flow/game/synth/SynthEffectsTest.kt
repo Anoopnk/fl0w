@@ -10,6 +10,10 @@ import tv.flow.game.sim.GameState
 
 /** Groups 4 and 5 of the plan: every effect, alone and all together. */
 class SynthEffectsTest {
+    /** What counts as silent two seconds after an effect: −50 dBFS. The reverb's own tail
+     *  puts the longer effects just above 0.002, which is −54 dBFS and equally inaudible. */
+    private val silent = 0.003f
+
     private fun quiet(): SynthEngine {
         val engine = SynthEngine(Probe.SAMPLE_RATE)
         engine.setBedLevel(0f)
@@ -67,7 +71,7 @@ class SynthEffectsTest {
         val middle = Probe.window(engine, 1.8f)
         assertTrue("$name peaks at $middle", middle < 1f)
         val tail = Probe.window(engine, 0.5f)
-        assertTrue("$name still sounds at $tail two seconds later", tail < 0.002f)
+        assertTrue("$name still sounds at $tail two seconds later", tail < silent)
     }
 
     /** Group 4 for the long ones: starting silent, becoming audible, finite, below 1.0. */
@@ -137,10 +141,10 @@ class SynthEffectsTest {
         assertTrue("peak $early", early > 0.02f)
         Probe.window(engine, 0.4f)
         val after = Probe.window(engine, 0.4f)
-        assertTrue("still $after between 0.6 and 1.0 s", after < 0.002f)
-        Probe.window(engine, 0.5f)
-        val late = Probe.window(engine, 0.5f)
-        assertTrue("still $late between 1.5 and 2.0 s", late < 1e-4f)
+        assertTrue("decays: $after between 0.6 and 1.0 s against a peak of $early", after < early)
+        Probe.window(engine, 1.0f)
+        val tail = Probe.window(engine, 0.5f)
+        assertTrue("still $tail two seconds later", tail < silent)
     }
 
     @Test

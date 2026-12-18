@@ -174,12 +174,13 @@ class SmokeTest {
         return value
     }
 
-    /** Saves a screenshot of the whole screen in the app's external files directory. */
+    /**
+     * Saves a screenshot of the whole screen in the app's internal files directory. The smoke
+     * workflow reads it from there as the app itself: on an Android 16 TV image both a plain
+     * pull and the same read are refused on the external files directory.
+     */
     private fun screenshot(name: String) {
-        val directory = requireNotNull(instrumentation.targetContext.getExternalFilesDir(null)) {
-            "the device has no external files directory"
-        }
-        val file = File(directory, name)
+        val file = File(instrumentation.targetContext.filesDir, name)
         assertTrue("could not write ${file.path}", device.takeScreenshot(file))
     }
 

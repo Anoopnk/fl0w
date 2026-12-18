@@ -234,6 +234,10 @@ Order of work; tick off here so that work can resume anywhere.
          (`DigestionTest.kt:30`), so none of `core`'s tests has run yet.
    - [x] **TV smoke run 50395350253** started by hand 21:48Z on `65ea5b2` — result in
          `/tmp/claude-502/smoke1.txt`, full log `/tmp/claude-502/smoke1-full.log`.
+   - [x] Commit `1668342` pushed 21:50Z: `core-sim`'s parts A, B and C (review fixes, the
+         thirteen test corrections, new coverage tests) and `app-render`'s body tweak with
+         re-rendered images. CI run **50395614366** — the first run of `core`'s tests —
+         result in `/tmp/claude-502/ci5.txt` (full log `/tmp/claude-502/ci5-full.log`).
    - How to read a run: `gh run view <id> --log-failed > <file>` with the sandbox off writes to
      the unsandboxed temp dir (`/private/var/folders/.../T/`), not the sandbox's `/tmp/claude-502`.
    - [ ] Watch the `CI` workflow (`engine`: `:core:test`; `android`: unit tests + `assembleDebug`).

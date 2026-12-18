@@ -64,13 +64,16 @@ jobs:
           profile: tv_720p
           disable-animations: true
           # leaveApksInstalledAfterRun: AGP uninstalls the app after connected tests, which
-          # would delete the app's external files directory and the screenshots with it.
-          # The pull runs even when the tests fail, so that whatever was captured is uploaded.
-          # Fallback if scoped storage refuses the pull on this image: read the three files as
-          # the app itself (this is a debug build, so run-as works).
+          # would delete the app's files and the screenshots with them.
+          # The screenshots are read even when the tests fail, so that whatever was captured
+          # is uploaded. The test writes them to the app's internal files directory: on this
+          # image both a plain pull and a read as the app are refused on the external files
+          # directory. Internal files are read as the app itself (a debug build, so run-as
+          # works), and the emulator runner runs each line as its own shell, so the Gradle
+          # run, the reads and the exit share one line.
           script: |
             adb shell wm dismiss-keyguard
-            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest; result=$?; adb pull /sdcard/Android/data/tv.flow.game/files tv-smoke/screenshots || { mkdir -p tv-smoke/screenshots; for f in controls.png logo.png paused.png; do adb exec-out run-as tv.flow.game cat /sdcard/Android/data/tv.flow.game/files/$f > tv-smoke/screenshots/$f || rm -f tv-smoke/screenshots/$f; done; }; exit $result
+            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest; result=$?; mkdir -p tv-smoke/screenshots; for f in controls.png logo.png paused.png; do adb exec-out run-as tv.flow.game cat files/$f > tv-smoke/screenshots/$f || rm -f tv-smoke/screenshots/$f; done; exit $result
 
       - name: Upload the screenshots
         if: always()
