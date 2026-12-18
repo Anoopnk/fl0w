@@ -210,6 +210,34 @@ interface ScenePainter {
 }
 ```
 
+Conventions, binding for both (asked by `gl-scene`, settled 2026-12-18):
+
+- `newVao()` creates a vertex array and leaves it bound. `newBuffer(data)` creates a buffer,
+  uploads `data` to `GL_ARRAY_BUFFER` and leaves it bound. `attribute(...)` then records
+  `glVertexAttribPointer` and enables the location on the bound vertex array, reading the bound
+  array buffer. A painter therefore sets up its own arrays: `newVao()`, `newBuffer(corners)`,
+  `attribute(0, 2, 8, 0)`, `newBuffer(instances)`, `attribute(1, …, divisor = 1)`; it keeps both
+  buffers alive until `release`.
+- A quad is a painter's own four corners at attribute location 0 as a triangle strip —
+  (0, 0), (1, 0), (0, 1), (1, 1) — in its own buffer; `drawQuads(vao, instances)` issues
+  `glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, instances)`. Per-instance data is a second
+  buffer with divisor 1.
+- Uniforms are set through `GLES30.glUniform*` with `gl.location(program, name)`; `Gl` has no
+  setters for them.
+- `updateBuffer(buffer, data, floats)` replaces the whole content with the first `floats` floats
+  (`glBufferData`) and leaves the buffer bound.
+- World units and design pixels grow downwards in y. The mapping to the target is the painter's:
+  `ndcX = x / width * 2 − 1`, `ndcY = 1 − y / height * 2`, with the size of `gl.bound` (of the
+  frame when it is null).
+- `bindTarget` binds the framebuffer and sets the viewport; it touches nothing else. Blend and
+  texture state are the painter's to set and restore.
+- Colours are premultiplied everywhere. A target with `hdr` true holds 16-bit floats, so a
+  shader may output values above 1 for the bloom; where `hdr` is false they are clipped.
+  `view.alpha` is applied by the painter.
+- A painter uses texture units 0 to 3 for its own samplers and sets their uniforms itself;
+  `bindTexture(texture, unit)` binds to `GL_TEXTURE_2D` on that unit.
+- The scene is `class Scene : ScenePainter` with a constructor without arguments.
+
 Rules for both helpers:
 
 - Only `android.opengl.GLSurfaceView`, `GLES30`, `EGLConfig` and `javax.microedition.khronos.egl`
