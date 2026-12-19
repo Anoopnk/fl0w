@@ -57,6 +57,9 @@ class GlRenderer(private val surface: GameSurface) : GLSurfaceView.Renderer {
     private var time = 0f
     private var lastFrameNanos = 0L
 
+    /** TEMPORARY: the probe of the first frames (DebugProbe.kt); removed once the scene is visible. */
+    private var probe: DebugProbe? = null
+
     override fun onSurfaceCreated(unused: GL10, config: EGLConfig) {
         if (surface.failed) return
         try {
@@ -225,6 +228,9 @@ class GlRenderer(private val surface: GameSurface) : GLSurfaceView.Renderer {
         // 4. the edge arrows and what belongs to no plane
         gl.blendNormal()
         painter.drawOverlay(gl, game, frameView, time)
+        // TEMPORARY probe of the first frames
+        val probe = probe ?: DebugProbe().also { probe = it }
+        probe.frame(gl, game, scene, surfaceWidth, surfaceHeight, designWidth, designHeight)
 
         // the plankton in front of the world: the third layer as it is, the nearest blurred like a foreground
         gl.blendNormal()
@@ -245,6 +251,8 @@ class GlRenderer(private val surface: GameSurface) : GLSurfaceView.Renderer {
             state.flashRed, state.flashGreen, state.flashBlue, state.flashWeight,
             state.white, state.black, scene.width == surfaceWidth && scene.height == surfaceHeight,
         )
+        // TEMPORARY probe of the first frames
+        probe.afterFinish(surfaceWidth, surfaceHeight)
 
         // 6. the text: published for the view to draw when it changed, or while its hint pulses
         if (overlay.end()) overlay.postInvalidate()
