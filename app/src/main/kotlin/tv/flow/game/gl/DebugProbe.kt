@@ -54,7 +54,7 @@ internal class DebugProbe {
     fun frame(
         gl: Gl, game: Game, scene: Target, surfaceWidth: Int, surfaceHeight: Int, designWidth: Float, designHeight: Float,
     ) {
-        if (frames >= 4) return
+        if (frames >= 4 || game.state == GameState.CONTROLS) return
         frames++
         lastGl = gl
         GLES20.glGetError()
@@ -76,7 +76,6 @@ internal class DebugProbe {
         val cx = scene.width / 2
         val cy = scene.height / 2
         pixel("after planes", cx, cy)
-        if (game.state == GameState.CONTROLS) return
 
         // the red test quad through the scene's own pass, at the camera
         red.ensure(gl)
@@ -104,11 +103,14 @@ internal class DebugProbe {
         log("after red draw err=${GLES20.glGetError()} vao=${framebuffer[0]}")
     }
 
-    /** After the last pass, on the screen. */
+    /** After the last pass, on the screen; once for every probed frame. */
     fun afterFinish(surfaceWidth: Int, surfaceHeight: Int) {
-        if (frames == 0 || frames > 4) return
+        if (finished >= frames) return
+        finished++
         lastGl = null
         pixel("after finish", surfaceWidth / 2, surfaceHeight / 2)
         pixel("after finish, low", surfaceWidth / 2, surfaceHeight / 4)
     }
+
+    private var finished = 0
 }
