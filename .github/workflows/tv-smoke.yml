@@ -73,7 +73,7 @@ jobs:
           # run, the reads and the exit share one line.
           script: |
             adb shell wm dismiss-keyguard
-            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest; result=$?; mkdir -p tv-smoke/screenshots; for f in controls.png logo.png pool.png level.png paused.png; do adb exec-out run-as tv.flow.game cat files/$f > tv-smoke/screenshots/$f || rm -f tv-smoke/screenshots/$f; done; exit $result
+            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest; result=$?; mkdir -p tv-smoke/screenshots; for f in controls.png logo.png pool.png level.png paused.png; do adb exec-out run-as tv.flow.game cat files/$f > tv-smoke/screenshots/$f || rm -f tv-smoke/screenshots/$f; done; adb logcat -d -v time > tv-smoke/logcat.txt 2>&1 || true; exit $result
 
       - name: Upload the screenshots
         if: always()
@@ -82,6 +82,15 @@ jobs:
           name: tv-smoke-screenshots
           path: tv-smoke/screenshots/
           if-no-files-found: warn
+
+      # The device log says why the GPU view, if it failed, handed over to the Canvas view.
+      - name: Upload the device log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tv-smoke-logcat
+          path: tv-smoke/logcat.txt
+          if-no-files-found: ignore
 
       - name: Upload the instrumentation reports
         if: always()

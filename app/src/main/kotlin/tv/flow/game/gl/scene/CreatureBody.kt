@@ -94,7 +94,7 @@ internal class CreatureBody {
         val cx = (s.left + s.right) * 0.5f
         val cy = (s.top + s.bottom) * 0.5f
         GLES30.glUniform4f(uBox, cx, cy, field.map[4], field.map[5])
-        GLES30.glUniform2f(uScale, 1f / (field.map[0] * field.width), 56f * pow(s.pr[0] / 28f, 0.6f))
+        GLES30.glUniform2f(uScale, 1f / (field.map[0] * field.width), 56f * (s.pr[0] / 28f).pow(0.6f))
         GLES30.glUniform4f(uBodyColour, s.colour[0], s.colour[1], s.colour[2], s.alpha)
         GLES30.glUniform4f(uLook, s.pr[0], if (o.isPlayer) 1f else 0f, boost, view.alpha)
         GLES30.glUniform3f(uWater, waterR, waterG, waterB)
