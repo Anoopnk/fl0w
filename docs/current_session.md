@@ -55,6 +55,24 @@ which neither half draws.
 - Conventions: `Gl.kt` as committed differs from my first message in two details (`newVao()`
   leaves nothing bound; `updateBuffer` is `glBufferSubData` into a full-size buffer); the
   document now says what the code does.
+- Run 2 (50419489180): engine job green; Android job failed on **Maven Central 429 through all
+  four retries**. Smoke run 1 (50419554820): the app compiled; the test did not
+  (`SmokeTest.kt:36`: a one-argument lambda where `withGame` takes `(GameHost, View)`).
+  **Fixed by me**, and `settings.gradle.kts` now lists Google's mirror of Maven Central
+  (`https://maven-central.storage-download.googleapis.com/maven2`, checked: it serves junit and
+  the Kotlin plugin) before `mavenCentral()` in both repository lists. Also in the commit:
+  `gl-scene`'s small guards in three shaders (`pow` of a negative base, division by a near-zero
+  value).
+- Commit `73f2e06`. CI run **50420527286** (`/tmp/claude-502/gl-ci3.txt`) and smoke run
+  **50420600819** (`/tmp/claude-502/gl-smoke2.txt`, screenshots `/tmp/claude-502/gls2/`, device
+  log `/tmp/claude-502/gls2-log/`) started 00:47Z.
+- Run 3 (50420527286) on `73f2e06`: **green** — the GPU renderer compiles into the app, 147
+  engine tests, app unit tests, debug APK built.
+- Adopted `gl-scene`'s suggestion: `ci.yml` (android job) gets a step that installs
+  `glslang-tools` and runs `tools/glsl_check.py` — the reference GLSL compiler over every
+  shader exactly as the Kotlin joins them (a bad shader otherwise only shows on a device, as
+  a silent hand-over to the Canvas view). `gl-scene` is writing the script; commit both
+  together.
 - Still to ask of `gl-engine`: the bite shake (6 design pixels for 0.25 s on `CircleLost` and
   `PlayerDefeated`; `PlaneView.offsetX/offsetY` exist for it).
 

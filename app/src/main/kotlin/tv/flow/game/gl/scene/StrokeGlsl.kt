@@ -7,7 +7,8 @@ package tv.flow.game.gl.scene
  * the sway in radians at the tip, a free value.
  */
 internal object StrokeGlsl {
-    const val VERTEX = SceneGlsl.VERSION + """
+    // QuadPass puts the version line first; a second one is a compile error.
+    const val VERTEX = """
 layout(location = 0) in vec2 aCorner;
 layout(location = 1) in vec4 aPlace;
 layout(location = 2) in vec4 aExtent;
