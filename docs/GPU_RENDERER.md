@@ -126,7 +126,8 @@ app/src/main/kotlin/tv/flow/game/gl/            owner: gl-engine
   Gl.kt              GLES 3.0 helpers: programs, buffers, instanced quads, render targets
   Views.kt           PlaneView, FrameView: the transforms handed to a painter
   ScenePainter.kt    the interface between the engine and the scene
-  PlaceholderPainter.kt   plain discs and food, so the pipeline can be seen before the scene exists
+  (Target.kt, Programs.kt, FrameState.kt, PlaneStack.kt, InputBridge.kt, EglSetup.kt,
+  GameThread.kt — split out of the files above to keep each near 200 lines)
   GlRenderer.kt      GLSurfaceView.Renderer: the frame of section 2
   Water.kt           the water, shimmer, shafts and plankton shaders
   Post.kt            bright pass, bloom, tone curve, grade, vignette, state overlays
@@ -212,10 +213,11 @@ interface ScenePainter {
 
 Conventions, binding for both (asked by `gl-scene`, settled 2026-12-18):
 
-- `newVao()` creates a vertex array and leaves it bound. `newBuffer(data)` creates a buffer,
-  uploads `data` to `GL_ARRAY_BUFFER` and leaves it bound. `attribute(...)` then records
+- `newVao()` creates a vertex array and returns it; nothing is left bound (`gl-engine`'s
+  implementation; the painter binds it with `glBindVertexArray`). `newBuffer(data)` creates a
+  buffer, uploads `data` to `GL_ARRAY_BUFFER` and leaves it bound. `attribute(...)` then records
   `glVertexAttribPointer` and enables the location on the bound vertex array, reading the bound
-  array buffer. A painter therefore sets up its own arrays: `newVao()`, `newBuffer(corners)`,
+  array buffer. A painter therefore sets up its own arrays: `newVao()`, bind it, `newBuffer(corners)`,
   `attribute(0, 2, 8, 0)`, `newBuffer(instances)`, `attribute(1, …, divisor = 1)`; it keeps both
   buffers alive until `release`.
 - A quad is a painter's own four corners at attribute location 0 as a triangle strip —
@@ -224,8 +226,9 @@ Conventions, binding for both (asked by `gl-scene`, settled 2026-12-18):
   buffer with divisor 1.
 - Uniforms are set through `GLES30.glUniform*` with `gl.location(program, name)`; `Gl` has no
   setters for them.
-- `updateBuffer(buffer, data, floats)` replaces the whole content with the first `floats` floats
-  (`glBufferData`) and leaves the buffer bound.
+- `updateBuffer(buffer, data, floats)` replaces the content with the first `floats` floats and
+  leaves the buffer bound (`glBufferSubData` into a buffer made at its full size, so nothing is
+  reallocated; a caller never uploads more floats than the buffer was made for).
 - World units and design pixels grow downwards in y. The mapping to the target is the painter's:
   `ndcX = x / width * 2 − 1`, `ndcY = 1 − y / height * 2`, with the size of `gl.bound` (of the
   frame when it is null).

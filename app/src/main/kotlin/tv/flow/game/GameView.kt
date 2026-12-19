@@ -8,6 +8,8 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import tv.flow.game.audio.AudioEngine
+import tv.flow.game.gl.GameHost
+import tv.flow.game.gl.GameThread
 import tv.flow.game.input.Button
 import tv.flow.game.input.InputMapper
 import tv.flow.game.render.GameRenderer
@@ -20,13 +22,15 @@ import tv.flow.game.sim.InputState
 import tv.flow.game.sim.Tuning
 
 /**
- * The one view of the game. It owns the [Game], the [InputState], the renderer and the audio
- * engine and runs the fixed-step loop in [onDraw]; everything stays on the UI thread.
+ * The game drawn with Canvas: the view of a device without OpenGL ES 3.0, and the one the
+ * activity falls back to when the GPU view cannot be made. It owns the [Game], the
+ * [InputState], the renderer and the audio engine and runs the fixed-step loop in [onDraw];
+ * everything stays on the UI thread.
  */
-class GameView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class GameView(context: Context, attrs: AttributeSet? = null) : View(context, attrs), GameHost {
 
     /** The game, exposed read-only for instrumentation tests. */
-    val game: Game = Game(System.currentTimeMillis())
+    override val game: Game = Game(System.currentTimeMillis())
 
     private val renderer = GameRenderer(context)
     private val audio = AudioEngine(context)
@@ -34,6 +38,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
     private val mapper = InputMapper()
     private val gameInput = GameInput(mapper, context)
     private val prefs = Preferences(context)
+    private val gameThread = GameThread { runnable -> post(runnable) }
 
     /** Set by the activity: called once the player asked to leave the game. */
     var onExit: (() -> Unit)? = null
@@ -116,13 +121,15 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
     }
 
     /** A Back press that reached the activity without a key event. */
-    fun onBackPressed() {
+    override fun onBackPressed() {
         mapper.press(Button.BACK)
         mapper.release(Button.BACK)
     }
 
+    override fun <T> onGameThread(block: (Game) -> T): T = gameThread.call(game, block)
+
     /** The activity pauses: stepping stops, the input is dropped, the sound pauses, the game is saved. */
-    fun onPause() {
+    override fun onPause() {
         resumed = false
         mapper.clear()
         audio.pause()
@@ -130,7 +137,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
     }
 
     /** The activity resumes: the creature retires to the pause plane, the sound resumes, drawing restarts. */
-    fun onResume() {
+    override fun onResume() {
         if (game.state == GameState.PLAY) game.pause()
         resumed = true
         lastFrameNanos = 0L

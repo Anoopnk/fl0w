@@ -25,11 +25,22 @@ direction: `docs/GPU_RENDERER.md`. Plans: `docs/plans/gl-engine.md`, `docs/plans
 
 | # | Piece | Owner | Acceptance check | Status |
 |---|---|---|---|---|
-| 12 | GPU pipeline: view in the app, water, depth of field, bloom, tone curve, text overlay, shell and smoke test | `gl-engine` | CI green; smoke test green with the GPU view; screenshots show water, glow, depth | in progress |
-| 13 | GPU scene: creatures as glassy bodies, food shapes, particles, edge arrows | `gl-scene` | screenshots once the engine uses it: one glassy body with a lit rim, glowing circles, crisp food | in progress |
+| 12 | GPU pipeline: view in the app, water, depth of field, bloom, tone curve, text overlay, shell and smoke test | `gl-engine` | CI green; smoke test green with the GPU view; screenshots show water, glow, depth | in progress — 16 files (about 2,400 lines) on disk at 00:55; `GameSurface`, `MainActivity`, `SmokeTest` to come |
+| 13 | GPU scene: creatures as glassy bodies, food shapes, particles, edge arrows | `gl-scene` | screenshots once the engine uses it: one glassy body with a lit rim, glowing circles, crisp food | delivered 2026-12-19 00:55: 20 files, 2,151 lines in `gl/scene/`, coded against the engine's real `Gl.kt`; never compiled. Its CPU emulation of the body shader (`/tmp/claude-502/flow-gl-scene/preview5.png`, looked at by me) shows one glassy body with a lit rim, glowing nuclei and a lit circle. Open for the screenshots: fill is pale and rather opaque; the outline of fat bodies is scalloped |
 | 14 | Engine switches to the scene; look reviewed against art direction; iterations | orchestrator + both | screenshots match `GPU_RENDERER.md` section 3 | pending |
 | 15 | One review of the GL code (state leaks, context loss, leaks) | workflow | no important findings | pending |
 | 16 | Release `v0.1.0` of the first build — refused by the moderator until the owner approves | orchestrator | owner's approval | pending |
+
+**2026-12-19, about 01:00 — both halves delivered, never compiled.** `gl-engine`: 18 files
+in `gl/` (about 3,300 lines) plus `GameView.kt`, `MainActivity.kt`, `SmokeTest.kt`; the game
+steps on the GL thread, the UI thread hands input over through a locked mailbox
+(`InputBridge`), `GameHost` is the interface both views implement; ES 3 is tried, then ES 2,
+else the Canvas `GameView`. By me: the engine now uses `gl.scene.Scene()` (the placeholder
+painter it was written against is deleted as unused), and `tv-smoke.yml` reads the two new
+screenshots `pool.png` and `level.png`. Next: commit, push, `CI`, `TV smoke test`, look at five
+screenshots, send both helpers what the compiler and the pictures say. Still to ask of
+`gl-engine`: the bite shake (6 design pixels for 0.25 s on `CircleLost` and `PlayerDefeated`),
+which neither half draws.
 
 **Resume here:** both helpers write blind; `CI` compiles, `TV smoke test` gives screenshots
 (`controls`, `logo`, `pool`, `level`, `paused`). When `gl-engine` reports: commit, push, run

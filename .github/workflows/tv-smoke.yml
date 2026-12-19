@@ -73,7 +73,7 @@ jobs:
           # run, the reads and the exit share one line.
           script: |
             adb shell wm dismiss-keyguard
-            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest; result=$?; mkdir -p tv-smoke/screenshots; for f in controls.png logo.png paused.png; do adb exec-out run-as tv.flow.game cat files/$f > tv-smoke/screenshots/$f || rm -f tv-smoke/screenshots/$f; done; exit $result
+            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest; result=$?; mkdir -p tv-smoke/screenshots; for f in controls.png logo.png pool.png level.png paused.png; do adb exec-out run-as tv.flow.game cat files/$f > tv-smoke/screenshots/$f || rm -f tv-smoke/screenshots/$f; done; exit $result
 
       - name: Upload the screenshots
         if: always()
