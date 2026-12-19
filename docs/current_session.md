@@ -42,6 +42,22 @@ screenshots, send both helpers what the compiler and the pictures say. Still to 
 `gl-engine`: the bite shake (6 design pixels for 0.25 s on `CircleLost` and `PlayerDefeated`),
 which neither half draws.
 
+**GPU builds (2026-12-19):**
+- Commit `c4e5052` "GPU renderer: engine and scene". CI run 50419056775 failed with **two
+  errors only, both in the scene**: `CreatureBody.kt:97` `pow` called as a two-argument
+  function (Kotlin has only `Float.pow(Float)`), `ParticleDraw.kt:61` `min` without its import.
+  The engine (18 files) compiled at the first try. **Fixed by me.**
+- `tv-smoke.yml` now also saves `adb logcat -d` (`tv-smoke-logcat` artifact): a shader that does
+  not compile makes the GPU view hand over to the Canvas view, and only the log says so.
+- Commit `936b733`. CI run **50419489180** (`/tmp/claude-502/gl-ci2.txt`) and smoke run
+  **50419554820** (`/tmp/claude-502/gl-smoke1.txt`, screenshots in `/tmp/claude-502/gls1/`,
+  device log in `/tmp/claude-502/gls1-log/`) started 00:38Z.
+- Conventions: `Gl.kt` as committed differs from my first message in two details (`newVao()`
+  leaves nothing bound; `updateBuffer` is `glBufferSubData` into a full-size buffer); the
+  document now says what the code does.
+- Still to ask of `gl-engine`: the bite shake (6 design pixels for 0.25 s on `CircleLost` and
+  `PlayerDefeated`; `PlaneView.offsetX/offsetY` exist for it).
+
 **Resume here:** both helpers write blind; `CI` compiles, `TV smoke test` gives screenshots
 (`controls`, `logo`, `pool`, `level`, `paused`). When `gl-engine` reports: commit, push, run
 both, look at the screenshots. When `gl-scene` reports: have `gl-engine` switch its painter to

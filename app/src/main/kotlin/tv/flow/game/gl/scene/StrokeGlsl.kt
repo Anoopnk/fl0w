@@ -38,8 +38,8 @@ void main() {
     float hw = half0 * mix(1.0f, mix(1.0f, tip, t), hair);
     vec2 world = centre + side * across * hw;
     vec2 design = uFrame.xy * 0.5f + (world - uCamera) * uPlane.x + uPlane.yz;
-    vec2 centre = design * (uFrame.z / uFrame.x) * 2.0f / uFrame.zw;
-    gl_Position = vec4(centre.x - 1.0f, 1.0f - centre.y, 0.0f, 1.0f);
+    vec2 clip = design * (uFrame.z / uFrame.x) * 2.0f / uFrame.zw;
+    gl_Position = vec4(clip.x - 1.0f, 1.0f - clip.y, 0.0f, 1.0f);
     vPoint = vec2(along - span * 0.5f, across * hw);
     vHalf = span * 0.5f;
     vWidth = vec2(half0, half0 * tip);

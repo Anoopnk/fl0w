@@ -33,7 +33,7 @@ class SmokeTest {
 
     @Test
     fun okStartsTheGameAndTheDpadSteers() {
-        withGame { view ->
+        withGame { view, _ ->
             assertEquals(GameState.CONTROLS, view.onGameThread { it.state })
 
             press(KeyEvent.KEYCODE_DPAD_CENTER)

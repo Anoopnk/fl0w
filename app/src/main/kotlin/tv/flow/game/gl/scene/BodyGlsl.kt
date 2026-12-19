@@ -42,7 +42,7 @@ void main() {
     vec3 lightDir = normalize(vec3(-0.35f, -0.55f, 0.76f));
     float diffuse = max(dot(n, lightDir), 0.0f);
     float shine = pow(max(dot(n, normalize(lightDir + vec3(0.0f, 0.0f, 1.0f))), 0.0f), 28.0f);
-    float fresnel = pow(1.0f - n.z, 1.8f);
+    float fresnel = pow(max(1.0f - n.z, 0.0f), 1.8f);
     vec2 outward = -normalize(vec2(grad.x, grad.y) + vec2(1e-5f, 0.0f));
     float fromAbove = max(0.0f, dot(outward, vec2(-0.55f, -0.83f)));
     float fromBelow = max(0.0f, dot(outward, vec2(0.55f, 0.83f)));

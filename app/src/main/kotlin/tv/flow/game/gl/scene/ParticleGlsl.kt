@@ -29,7 +29,7 @@ void main() {
     float wide = (kind > 0.5f ? 0.7f : 0.75f + 1.5f * fade) * px;
     float ring = 1.0f - smoothstep(wide, wide + px, abs(d - 1.0f));
     float bubble = kind > 0.5f ? 1.0f : 0.0f;
-    float alpha = mix(fade * sqrt(fade), 0.5f * (1.0f - fade), bubble) * uColour.a;
+    float alpha = mix(fade * sqrt(max(fade, 0.0f)), 0.5f * (1.0f - fade), bubble) * uColour.a;
     float halo = (1.0f - bubble) * exp(-abs(d - 1.0f) * 6.0f) * 0.35f * fade * uColour.a;
     // a bubble's highlight, up and to the left
     vec2 spot = vLocal - vec2(-0.6f, -0.6f);

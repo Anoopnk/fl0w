@@ -38,7 +38,7 @@ void main() {
         float e = length(vLocal / vExtent);
         float k = 1.0f - smoothstep(0.355f, 1.0f, e);
         // a body kernel also leaves a soft core on its axis: the inner light of the body
-        float core = 1.0f - smoothstep(0.0f, 0.62f * vExtra, e);
+        float core = 1.0f - smoothstep(0.0f, 0.62f * max(vExtra, 0.05f), e);
         if (kind < 0.5f) outColour = vec4(k, 0.0f, k, core);
         else outColour = vec4(k, 0.0f, 0.0f, 0.0f);
     }
